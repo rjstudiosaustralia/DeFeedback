@@ -88,3 +88,9 @@ State includes per-lane `pluginMode` and `pluginName`. Top-level `pluginMode` is
 Include the target lane's current `pluginMode` with lane commands. The host rejects a mismatched plugin identity for that lane. Global master mute remains available regardless of this guard. `updateLane` still supports patches and validates exclusive routing. OFF and BYPASS pass dry audio; master mute overrides both.
 
 The multicore preview accepts optional `staggerWarmup` on `setParallelProcessing` and reports the saved preference as `staggerPluginWarmup` in state. Omitting the field preserves the current preference. The warm-up applies in multicore mode.
+
+### Optional crash recovery on a dedicated Mac
+
+Enable **Launch at login** in the installed app. With the Xcode command-line tools installed, run `scripts/macos/install-crash-recovery.sh` to watch the installed multicore preview in the current user's login session. Pass a different installed app path as the first argument to watch the stable build. The agent attaches to an already running instance and reopens it ten seconds after an abnormal exit. A normal Quit leaves the app closed. Force Quit can trigger recovery. The app uses its saved **Auto-start audio** preference when reopened.
+
+To remove recovery, run `launchctl bootout "gui/$(id -u)/au.com.rjstudiosaustralia.defeedback-live.crash-recovery"` and remove `~/Library/LaunchAgents/au.com.rjstudiosaustralia.defeedback-live.crash-recovery.plist`. Registration and crash-reopen messages go to `~/Library/Logs/DeFeedback-Recovery.log`.
