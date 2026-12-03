@@ -17,6 +17,10 @@ GitHub preview releases. Keep these behaviors while optimizing. The user prefers
 concrete implementation and verified results, with a clear distinction between
 automated tests and actual live-interface behavior.
 
+## Later local M6 validation
+
+The local `work/audio-host-reliability` branch builds preview 0.11.5. On the WING test rig, ten De-Feedback 1.1.4 lanes run at 48 kHz on USB 1–10, using 16×16 USB, 32 samples, Automatic threads and staggered warm-up. The 16-sample trial missed deadlines. A patched-pointer experiment measured less than 1 µs median savings on 16×16 and 48×48 with ten routes at 16 samples. Apple’s leak detector identified allocations associated with AU recreation. The host now reuses healthy AUs during ordinary starts. The current measurements, scope and reproducible tests are in [hardware validation](HARDWARE_VALIDATION.md). The 0.11.1 GitHub release below remains the earlier starting point.
+
 ## Verified source and releases
 
 As checked on 2026-12-02:

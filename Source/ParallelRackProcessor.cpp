@@ -9,9 +9,12 @@
 
 namespace defeedback
 {
-// Constructed outside rendering. Each worker has its own wake event and
-// the callback has a single completion event for all dispatched workers.
-class ParallelRackProcessor::AudioEvent
+namespace
+{
+// Mach semaphores are allocated during setup; signaling/waiting requires no
+// application mutex, allocation or polling loop. Each worker has one producer
+// and one consumer on each event, and acknowledges every dispatched cycle.
+class AudioEvent
 {
 public:
    #if JUCE_MAC
@@ -37,8 +40,6 @@ public:
    #endif
 };
 
-namespace
-{
 int hardwareThreadLimit()
 {
    #if JUCE_MAC
@@ -118,7 +119,7 @@ public:
 
     bool start (int blockSize, double sampleRate)
     {
-        return ready.isValid() && owner.allWorkersDone->isValid()
+        return ready.isValid() && done.isValid()
             && startRealtimeThread (RealtimeOptions{}.withApproximateAudioProcessingTime (blockSize, sampleRate));
     }
 
@@ -138,6 +139,15 @@ public:
         cycleReady.store (true, std::memory_order_release);
         ready.signal();
     }
+    void joinCycle()
+    {
+        done.wait();
+        // Publish all lane output writes before the callback reads them.
+        const auto completed = cycleDone.exchange (false, std::memory_order_acquire);
+        juce::ignoreUnused (completed);
+        jassert (completed);
+    }
+
 private:
     void run() override
     {
@@ -158,22 +168,20 @@ private:
                 joinedGroup.join (token);
             }
             owner.runAvailableLanes();
-            // Each arrival publishes its lane outputs and acquires the
-            // preceding arrivals. Only the last participant can wake the host.
-            if (owner.remainingParticipants.fetch_sub (1, std::memory_order_acq_rel) == 1)
-                owner.allWorkersDone->signal();
+            cycleDone.store (true, std::memory_order_release);
+            done.signal();
         }
     }
 
     ParallelRackProcessor& owner;
-    AudioEvent ready;
-    std::atomic<bool> cycleReady { false };
+    AudioEvent ready, done;
+    std::atomic<bool> cycleReady { false }, cycleDone { false };
 };
 
 ParallelRackProcessor::ParallelRackProcessor (std::atomic<bool>* mute)
     : AudioProcessor (BusesProperties().withInput ("Inputs", juce::AudioChannelSet::mono(), true)
                                       .withOutput ("Outputs", juce::AudioChannelSet::mono(), true)),
-      allWorkersDone (std::make_unique<AudioEvent>()), outputMute (mute)
+      outputMute (mute)
 {
 }
 
@@ -334,23 +342,9 @@ void ParallelRackProcessor::processBlock (juce::AudioBuffer<float>& audio, juce:
             else
                 lane->buffer.clear (0, cycleSamples);
         nextLane.store (0, std::memory_order_relaxed);
-        if (activeWorkers == 0)
-            runAvailableLanes();
-        else
-        {
-            remainingParticipants.store (activeWorkers + 1, std::memory_order_relaxed);
-            for (int i = 0; i < activeWorkers; ++i) workers[static_cast<size_t> (i)]->dispatch();
-            runAvailableLanes();
-            // If we finish last, every worker has already published its
-            // outputs. Otherwise the final worker signals exactly once.
-            if (remainingParticipants.fetch_sub (1, std::memory_order_acq_rel) != 1)
-            {
-                allWorkersDone->wait();
-                const auto remaining = remainingParticipants.load (std::memory_order_acquire);
-                juce::ignoreUnused (remaining);
-                jassert (remaining == 0);
-            }
-        }
+        for (int i = 0; i < activeWorkers; ++i) workers[static_cast<size_t> (i)]->dispatch();
+        runAvailableLanes(); // The hardware callback contributes a processing thread.
+        for (int i = 0; i < activeWorkers; ++i) workers[static_cast<size_t> (i)]->joinCycle();
         for (int channel = 0; channel < audio.getNumChannels(); ++channel)
             audio.clear (channel, offset, cycleSamples);
         const auto muted = outputMute != nullptr && outputMute->load (std::memory_order_relaxed);

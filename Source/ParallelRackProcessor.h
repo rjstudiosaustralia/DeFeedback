@@ -42,7 +42,6 @@ public:
 private:
     struct Lane;
     class Worker;
-    class AudioEvent;
     class BlockPlayHead final : public juce::AudioPlayHead
     {
     public:
@@ -55,7 +54,6 @@ private:
     int parallelThreadLimit() const;
 
     std::vector<std::unique_ptr<Lane>> laneGraphs;
-    std::unique_ptr<AudioEvent> allWorkersDone;
     std::vector<std::unique_ptr<Worker>> workers;
     juce::AudioWorkgroup workgroup;
     BlockPlayHead blockPlayHead;
@@ -63,7 +61,6 @@ private:
     bool parallelEnabled = true;
     int requestedThreads = 0, preparedBlockSize = 0, cycleSamples = 0;
     std::atomic<size_t> nextLane { 0 };
-    std::atomic<int> remainingParticipants { 0 };
     std::atomic<int> processingThreads { 1 };
     std::atomic<bool> deviceWorkgroupActive { false }, latencyInvalidated { false };
 

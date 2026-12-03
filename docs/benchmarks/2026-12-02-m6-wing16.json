@@ -1,0 +1,250 @@
+{
+  "machine": "Apple M6 Mac mini",
+  "os": "macOS 27.2.1",
+  "interface": "WING USB, 16 input and 16 output channels",
+  "sampleRateHz": 48000,
+  "au": "10 active instances of De-Feedback 1.1.4, USB 1\u201310 routed to the corresponding outputs",
+  "liveMethod": "Unmuted live input. Sampled smoothed load and meters every 5 s. Callback and JUCE XRun counts are end minus start; their events can overlap. Peaks are cumulative since reset. USB driver XRuns unavailable. Final 0.11.5 window uses passive counter differences; all controls untouched. No sampling profiler was attached to the live process.",
+  "trials": [
+    {
+      "host": "0.11.3",
+      "startUtc": "2026-12-03T03:50:08.045Z",
+      "endUtc": "2026-12-03T03:51:23.047Z",
+      "seconds": 75.002,
+      "frames": 16,
+      "threadCap": 0,
+      "audioThreads": 6,
+      "callbacks": 225061,
+      "late": 0,
+      "juceXruns": 0,
+      "driverXruns": null,
+      "peakSinceResetMs": 0.319083333333333,
+      "sampledLoadPctMean": 36.46,
+      "sampledLoadPctRange": [
+        28.44,
+        41.94
+      ],
+      "positiveOutputsMin": 10
+    },
+    {
+      "host": "0.11.3",
+      "startUtc": "2026-12-03T03:51:29.124Z",
+      "endUtc": "2026-12-03T03:52:44.128Z",
+      "seconds": 75.004,
+      "frames": 16,
+      "threadCap": 4,
+      "audioThreads": 4,
+      "callbacks": 225033,
+      "late": 0,
+      "juceXruns": 0,
+      "driverXruns": null,
+      "peakSinceResetMs": 0.301916666666667,
+      "sampledLoadPctMean": 41.1,
+      "sampledLoadPctRange": [
+        35.75,
+        46.32
+      ],
+      "positiveOutputsMin": 10
+    },
+    {
+      "host": "0.11.3",
+      "startUtc": "2026-12-03T03:52:50.206Z",
+      "endUtc": "2026-12-03T03:54:05.206Z",
+      "seconds": 75.0,
+      "frames": 16,
+      "threadCap": 3,
+      "audioThreads": 3,
+      "callbacks": 224929,
+      "late": 0,
+      "juceXruns": 0,
+      "driverXruns": null,
+      "peakSinceResetMs": 0.310666666666667,
+      "sampledLoadPctMean": 39.35,
+      "sampledLoadPctRange": [
+        30.67,
+        46.06
+      ],
+      "positiveOutputsMin": 10
+    },
+    {
+      "host": "0.11.3",
+      "startUtc": "2026-12-03T03:54:11.279Z",
+      "endUtc": "2026-12-03T03:55:26.283Z",
+      "seconds": 75.004,
+      "frames": 16,
+      "threadCap": 0,
+      "audioThreads": 6,
+      "callbacks": 224836,
+      "late": 0,
+      "juceXruns": 0,
+      "driverXruns": null,
+      "peakSinceResetMs": 0.294333333333333,
+      "sampledLoadPctMean": 36.65,
+      "sampledLoadPctRange": [
+        28.18,
+        43.33
+      ],
+      "positiveOutputsMin": 10
+    },
+    {
+      "host": "0.11.4",
+      "startUtc": "2026-12-03T04:00:54.356Z",
+      "endUtc": "2026-12-03T04:02:24.359Z",
+      "seconds": 90.003,
+      "frames": 16,
+      "threadCap": 0,
+      "audioThreads": 6,
+      "callbacks": 270165,
+      "late": 1,
+      "juceXruns": 1,
+      "driverXruns": null,
+      "peakSinceResetMs": 0.35825,
+      "sampledLoadPctMean": 38.31,
+      "sampledLoadPctRange": [
+        29.21,
+        45.88
+      ],
+      "positiveOutputsMin": 10
+    },
+    {
+      "host": "0.11.4",
+      "startUtc": "2026-12-03T04:02:29.006Z",
+      "endUtc": "2026-12-03T04:03:09.006Z",
+      "seconds": 40.0,
+      "frames": 16,
+      "threadCap": 4,
+      "audioThreads": 4,
+      "callbacks": 119948,
+      "late": 6,
+      "juceXruns": 6,
+      "driverXruns": null,
+      "peakSinceResetMs": 0.353958333333333,
+      "sampledLoadPctMean": 41.2,
+      "sampledLoadPctRange": [
+        31.82,
+        51.08
+      ],
+      "positiveOutputsMin": 10
+    },
+    {
+      "host": "0.11.4",
+      "startUtc": "2026-12-03T04:03:15.753Z",
+      "endUtc": "2026-12-03T04:04:00.755Z",
+      "seconds": 45.002,
+      "frames": 32,
+      "threadCap": 0,
+      "audioThreads": 6,
+      "callbacks": 67455,
+      "late": 0,
+      "juceXruns": 0,
+      "driverXruns": null,
+      "peakSinceResetMs": 0.442583333333333,
+      "sampledLoadPctMean": 29.91,
+      "sampledLoadPctRange": [
+        28.15,
+        31.86
+      ],
+      "positiveOutputsMin": 10
+    },
+    {
+      "host": "0.11.5",
+      "startUtc": "2026-12-03T04:07:04.699Z",
+      "endUtc": "2026-12-03T04:08:34.767Z",
+      "seconds": 90.068,
+      "frames": 32,
+      "threadCap": 0,
+      "audioThreads": 6,
+      "callbacks": 135098,
+      "late": 0,
+      "juceXruns": 0,
+      "driverXruns": null,
+      "peakSinceResetMs": 0.440916666666667,
+      "sampledLoadPctMean": 30.1,
+      "sampledLoadPctRange": [
+        27.37,
+        35.01
+      ],
+      "positiveOutputsMin": 10
+    }
+  ],
+  "installedVersion": "0.11.5",
+  "installedPackageSha256": "1b11e90db1592602e05286979621b1cbd0afabff706e1c490c941bb2342424e3",
+  "outputVerification": "All stored lane banks, routes and serialized AU settings compared equal to the original backup. Nonzero signal on all ten outputs. Physical loopback and independent listening were not measured.",
+  "memoryMethod": "Apple leaks --noContent --atExit on separate dry or one-AU Offline device processes. 16 sample blocks, one serial audio thread, static 48 kHz input. No hardware used by these tests. Compare playback block count and AU reconstruction separately.",
+  "memory": [
+    {
+      "host": "0.11.4",
+      "trial": "dry",
+      "renderBlocks": 1600,
+      "reloads": 0,
+      "leakedBlocksAtExit": 5,
+      "leakedBytesAtExit": 320
+    },
+    {
+      "host": "0.11.4",
+      "trial": "short",
+      "renderBlocks": 1600,
+      "reloads": 0,
+      "leakedBlocksAtExit": 147,
+      "leakedBytesAtExit": 24320
+    },
+    {
+      "host": "0.11.4",
+      "trial": "steady",
+      "renderBlocks": 96000,
+      "reloads": 0,
+      "leakedBlocksAtExit": 147,
+      "leakedBytesAtExit": 24320
+    },
+    {
+      "host": "0.11.4",
+      "trial": "reload",
+      "renderBlocks": 1600,
+      "reloads": 16,
+      "leakedBlocksAtExit": 1282,
+      "leakedBytesAtExit": 216256
+    },
+    {
+      "host": "0.11.5",
+      "trial": "dry",
+      "renderBlocks": 1600,
+      "reloads": 0,
+      "leakedBlocksAtExit": 5,
+      "leakedBytesAtExit": 320
+    },
+    {
+      "host": "0.11.5",
+      "trial": "short",
+      "renderBlocks": 1600,
+      "reloads": 0,
+      "leakedBlocksAtExit": 147,
+      "leakedBytesAtExit": 24320
+    },
+    {
+      "host": "0.11.5",
+      "trial": "steady",
+      "renderBlocks": 96000,
+      "reloads": 0,
+      "leakedBlocksAtExit": 147,
+      "leakedBytesAtExit": 24320
+    },
+    {
+      "host": "0.11.5",
+      "trial": "reload",
+      "renderBlocks": 1600,
+      "reloads": 16,
+      "leakedBlocksAtExit": 1233,
+      "leakedBytesAtExit": 206032
+    }
+  ],
+  "rssLive0113": {
+    "measurement": "Resident KiB, five-second sampling. Same process throughout, after WING reconnect.",
+    "elapsedSeconds": 181.7,
+    "samples": 37,
+    "startKiB": 334128,
+    "minKiB": 334128,
+    "maxKiB": 335280,
+    "endKiB": 334832
+  },
+  "copyBenchmark": "2026-12-02-m6-patched-io.csv"
+}

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.5 — Local WING validation build (2026-12-02)
+
+- Restored per-worker completion events after the single-event experiment missed deadlines at 16 samples on the WING.
+- Retained the AU lifecycle fix. Each restart assigns silent warm-up phases to the currently active lanes, including racks edited since their last start.
+
 ## 0.11.4 — Local multicore preview (2026-12-02)
 
 - The audio callback joins all dispatched workers with a single completion event. If the callback finishes last, it can deliver the block immediately.

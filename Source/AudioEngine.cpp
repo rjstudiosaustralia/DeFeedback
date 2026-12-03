@@ -94,12 +94,23 @@ juce::String AudioEngine::start()
             return error;
     }
 
-    player.setProcessor (&graph);
-
+    preparePlayer();
     deviceManager.addAudioCallback (&player);
     running = true;
     sendChangeMessage();
     return {};
+}
+
+void AudioEngine::preparePlayer()
+{
+    int activePluginIndex = 0;
+    for (auto& runtime : laneRuntimes)
+        if (runtime.slot != nullptr)
+        {
+            runtime.slot->setWarmupIndex (parallelProcessing && staggerPluginWarmup ? activePluginIndex : 0);
+            if (runtime.plugin() != nullptr) ++activePluginIndex;
+        }
+    player.setProcessor (&graph);
 }
 
 void AudioEngine::stop()
@@ -772,7 +783,6 @@ juce::String AudioEngine::rebuildGraph()
     graph.configure (parallelProcessing, format->workgroup, maxProcessingThreads);
 
     juce::String firstError;
-    int activePluginIndex = 0;
     bool missingPlugin = false;
     std::set<int> usedInputs;
     std::set<int> usedOutputs;
@@ -832,14 +842,12 @@ juce::String AudioEngine::rebuildGraph()
             continue;
         }
 
-        const auto warmupIndex = parallelProcessing && staggerPluginWarmup ? activePluginIndex : 0;
-        auto slot = std::make_unique<LanePluginSlot> (warmupIndex);
+        auto slot = std::make_unique<LanePluginSlot> (0);
         runtime.slot = slot.get();
         if (lane.pluginEnabled && ! lane.dry)
         {
             if (auto instance = createLanePlugin (runtime, lane, sampleRate, blockSize))
             {
-                ++activePluginIndex;
                 slot->observe (*instance);
                 slot->exchange (instance);
             }
@@ -882,7 +890,7 @@ juce::String AudioEngine::rebuildGraph()
         laneRuntimes.push_back (std::move (runtime));
     }
 
-    player.setProcessor (&graph);
+    preparePlayer();
 
     if (wasRunning)
         deviceManager.addAudioCallback (&player);

@@ -141,6 +141,7 @@ private:
     std::optional<DeviceFormat> getDeviceFormat() const;
     std::optional<DeviceFormat> builtFor;
     juce::String rebuildGraph();
+    void preparePlayer();
     void closePluginWindows();
     void capturePluginWindowStates();
     void reopenSavedPluginWindows();

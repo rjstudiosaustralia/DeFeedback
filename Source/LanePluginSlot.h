@@ -24,6 +24,8 @@ public:
     // management, serialization and destruction happen on the message thread.
     void exchange (std::unique_ptr<Instance>& other) noexcept { instance.swap (other); }
     Instance* get() const noexcept { return instance.get(); }
+    // Updated while detached, before the next device preparation.
+    void setWarmupIndex (int index) noexcept { warmupIndex = index; }
 
     void observe (Instance& next)
     {
@@ -106,7 +108,7 @@ private:
     }
 
     std::unique_ptr<Instance> instance;
-    const int warmupIndex;
+    int warmupIndex;
     bool prepared = false;
 };
 }
