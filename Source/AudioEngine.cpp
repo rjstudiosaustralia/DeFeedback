@@ -88,6 +88,7 @@ juce::String AudioEngine::start()
 
     // A normal stop detaches rendering. Re-prepare the same AU instances on
     // start, including their saved controls, workgroup and silent pre-roll.
+    if (graph.needsLatencyRebuild()) setEmergencyMuted (true);
     if (! builtFor || builtFor != getDeviceFormat() || graph.needsLatencyRebuild())
     {
         if (auto error = rebuildGraph(); error.isNotEmpty())
@@ -344,6 +345,21 @@ juce::String AudioEngine::setBufferSize (int size)
     return error;
 }
 
+void AudioEngine::captureDeviceSettings (AppConfig& config) const
+{
+    auto* device = deviceManager.getCurrentAudioDevice();
+    if (device == nullptr || ! device->isOpen()) return;
+    const auto rate = device->getCurrentSampleRate();
+    const auto size = device->getCurrentBufferSizeSamples();
+    if (rate <= 0.0 || size <= 0) return;
+
+    const auto choice = getCurrentDeviceChoice();
+    config.inputDeviceName = choice.inputName;
+    config.outputDeviceName = choice.outputName;
+    config.sampleRate = rate;
+    config.bufferSize = size;
+}
+
 DeviceChoice AudioEngine::getCurrentDeviceChoice() const
 {
     const auto setup = deviceManager.getAudioDeviceSetup();
@@ -416,23 +432,24 @@ juce::Array<LaneStatus> AudioEngine::getLaneStatuses()
     if (graph.needsLatencyRebuild())
     {
         setEmergencyMuted (true);
-        triggerAsyncUpdate();
+        if (running) triggerAsyncUpdate();
     }
     juce::Array<LaneStatus> result;
+    result.ensureStorageAllocated (static_cast<int> (laneRuntimes.size()));
+    jassert (laneRuntimes.size() <= static_cast<size_t> (lanes.size()));
 
     for (int index = 0; index < static_cast<int> (laneRuntimes.size()); ++index)
     {
         const auto& runtime = laneRuntimes[static_cast<size_t> (index)];
-        const auto pluginEnabled = juce::isPositiveAndBelow (index, lanes.size())
-                                 ? lanes[index].pluginEnabled
-                                 : true;
+        const auto& lane = lanes.getReference (index);
+        const auto pluginEnabled = lane.pluginEnabled;
         LaneStatus status;
         status.text = pluginEnabled ? runtime.status : "PLUGIN OFF - dry pass";
         status.isDryFallback = runtime.dryFallback || ! pluginEnabled;
         status.editorAvailable = pluginEnabled && runtime.plugin() != nullptr;
         status.strengthAvailable = pluginEnabled && runtime.strengthParameter != nullptr;
         status.pluginMuteAvailable = pluginEnabled && runtime.muteParameter != nullptr;
-        status.pluginMuted = pluginEnabled && ! lanes[index].dry && runtime.muteParameter != nullptr && runtime.muteParameter->getValue() >= 0.5f;
+        status.pluginMuted = pluginEnabled && ! lane.dry && runtime.muteParameter != nullptr && runtime.muteParameter->getValue() >= 0.5f;
         status.pluginEnabled = pluginEnabled;
         status.strengthNormalized = runtime.strengthParameter != nullptr
                                   ? runtime.strengthParameter->getValue()
@@ -447,13 +464,13 @@ juce::Array<LaneStatus> AudioEngine::getLaneStatuses()
         status.lowLatency = runtime.latencyParameter != nullptr && runtime.latencyParameter->getValue() >= 0.5f;
         status.pluginLatencySamples = runtime.plugin() != nullptr
             ? runtime.plugin()->getLatencySamples() : 0;
-        if (lanes[index].pluginMode != PluginMode::deFeedback && pluginEnabled && ! runtime.dryFallback
+        if (lane.pluginMode != PluginMode::deFeedback && pluginEnabled && ! runtime.dryFallback
             && runtime.strengthParameter != nullptr && status.strengthNormalized <= 0.0f)
         {
             status.text = "DRY - Strength is 0";
             status.isDryFallback = true;
         }
-        if (lanes[index].pluginMode == PluginMode::voiceIso && pluginEnabled && ! runtime.dryFallback
+        if (lane.pluginMode == PluginMode::voiceIso && pluginEnabled && ! runtime.dryFallback
             && runtime.bypassParameter != nullptr && runtime.bypassParameter->getValue() >= 0.5f)
         {
             status.text = "DRY - plugin bypass";
@@ -672,6 +689,7 @@ void AudioEngine::handleAsyncUpdate()
 {
     // The device manager also broadcasts after an explicit setup change. Its
     // delayed notification may arrive after that format has already been built.
+    if (graph.needsLatencyRebuild()) setEmergencyMuted (true);
     if (running && (! builtFor || builtFor != getDeviceFormat() || graph.needsLatencyRebuild()))
         rebuildGraph();
 

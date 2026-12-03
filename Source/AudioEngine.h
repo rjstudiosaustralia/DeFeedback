@@ -74,6 +74,7 @@ public:
     juce::String setSampleRate (double);
     juce::String setBufferSize (int);
 
+    void captureDeviceSettings (AppConfig&) const;
     DeviceChoice getCurrentDeviceChoice() const;
     double getCurrentSampleRate() const;
     int getCurrentBufferSize() const;

@@ -33,11 +33,13 @@ private:
     void refreshAllControls();
     void refreshDeviceControls();
     void rebuildLaneRows();
-    void applyLanes();
+    void renameLane (int index, const juce::String& name);
+    void cacheRemoteDeviceState();
     bool applyLaneConfiguration (const juce::Array<LaneConfig>&, const juce::String& successMessage);
     void addLane();
     int findLaneIndexById (int id) const;
     void saveConfig();
+    void scheduleControlSave();
     void showMessage (const juce::String&, bool isError);
     void startOrStop();
     void updateRuntimeStatus();
@@ -97,6 +99,7 @@ private:
     bool safeLaunch = false;
     juce::String remoteActionMessage;
     bool remoteActionError = false;
+    double controlSaveDueMs = 0.0;
     double remoteActionMessageExpiresAtMs = 0.0;
    #if DEFEEDBACK_UI_PREVIEW
     bool previewEngineRunning = true;

@@ -46,6 +46,14 @@ With ten consecutive routes and 16-frame blocks, median elapsed host time across
 
 Apple’s `leaks --noContent --atExit` ran on fresh offline processes using `--memory-trial dry|short|steady|reload`. One short dry run identified a small CoreMIDI allocation. With one De-Feedback AU held open, the 1,600-block and 96,000-block runs reported identical leaked block and byte counts. Recreating the AU 16 times increased leaked bytes. The additional allocation traces include the vendor component’s initialization and XML handling. Routine stops and starts in 0.11.5 reuse healthy instances, and duplicate device notifications skip reconstruction when the device format still matches. OFF and host BYPASS still release their plugin instances. Long-duration live RSS and callback observations are needed to detect slower growth. [Hardware intervals and memory results](benchmarks/2026-12-02-m6-wing16.json)
 
+### December 3 changeover and 0.11.6 preview
+
+The operator ended the 0.11.5 observation after 8 h 2 min 30 s. The WING ran at 48 kHz and 32 samples throughout. The rack started with ten lanes and increased to twelve during the observation. Across the two configurations the counters advanced by 43,423,250 callbacks with zero late callbacks or JUCE XRuns. The cumulative peak reached 0.498 ms against a 0.667 ms deadline. The driver XRun count was unavailable. All 1,931 scheduled audio polls succeeded.
+
+The 0.11.6 switch restored the twelve unmuted De-Feedback 1.1.4 lanes on USB 1–12, 16×16 WING I/O, Automatic with six audio threads, and staggered warm-up. The saved lane banks, opaque AU states and root preferences matched the pre-changeover settings. A new 24-hour audio and RSS observation started on December 3 at 07:22 EST, using 15-second audio polls and one-minute RSS samples.
+
+The configuration and parallel rack suites, installed De-Feedback memory-device integration suite, and simulated remote suite passed. The native UI check committed both an unchanged and an edited lane name, retained the same editor, and verified that the last of twelve strips fit at 938×890, 1360×730 and 900×670 content sizes. Companion 0.4.1 passed six tests on Node 22.20.0, including out-of-order host replies and commands during a pending poll.
+
 ## Development baseline
 
 Date: 2026-08-30

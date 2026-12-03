@@ -16,6 +16,8 @@ const auto green = juce::Colour (0xff47d18c);
 const auto amber = juce::Colour (0xffffb454);
 const auto red = juce::Colour (0xffff5d62);
 
+constexpr int rackMargin = 10, headingHeight = 32, panelGap = 4, setupHeight = 132;
+
 #if DEFEEDBACK_UI_PREVIEW
 constexpr int previewChannelCount = 16;
 #endif
@@ -66,14 +68,14 @@ LaneGeometry calculateLaneGeometry (juce::Rectangle<int> bounds)
 
     layout.number = area.removeFromLeft (compact ? 24 : 30);
     area.removeFromLeft (compact ? 4 : 6);
-    layout.name = area.removeFromLeft (compact ? 82 : 112);
+    layout.name = area.removeFromLeft (compact ? 120 : 136);
     area.removeFromLeft (compact ? 5 : 8);
     layout.inputMeter = area.removeFromLeft (compact ? 42 : 70);
     area.removeFromLeft (compact ? 6 : 10);
 
     layout.remove = area.removeFromRight (compact ? 28 : 32);
     area.removeFromRight (compact ? 4 : 6);
-    layout.status = area.removeFromRight (compact ? 72 : 120);
+    layout.status = area.removeFromRight (compact ? 94 : 120);
     area.removeFromRight (compact ? 5 : 8);
     layout.outputMeter = area.removeFromRight (compact ? 42 : 70);
     area.removeFromRight (compact ? 6 : 10);
@@ -128,23 +130,23 @@ public:
         initialise (number, "#", juce::Justification::centred);
         initialise (name, "NAME");
 
-        initialise (inputLevel, "INPUT LEVEL", juce::Justification::centred);
+        initialise (inputLevel, "IN", juce::Justification::centred);
         initialise (strength, "STRENGTH");
         initialise (pluginEnable, "PLUGIN", juce::Justification::centred);
         initialise (editor, "UI", juce::Justification::centred);
-        initialise (pluginMute, "PLUGIN MUTE", juce::Justification::centred);
+        initialise (pluginMute, "MUTE", juce::Justification::centred);
         initialise (bypass, "BYPASS", juce::Justification::centred);
-        initialise (outputLevel, "OUTPUT LEVEL", juce::Justification::centred);
+        initialise (outputLevel, "OUT", juce::Justification::centred);
 
         initialise (status, "STATE");
     }
 
-    void setMode (PluginMode)
+    void setMode (bool allDeFeedback)
     {
-        pluginMute.setVisible (false);
-        pluginEnable.setVisible (false);
-        editor.setVisible (false);
-        strength.setText ("PLUGIN CONTROLS", juce::dontSendNotification);
+        pluginMute.setVisible (allDeFeedback);
+        pluginEnable.setVisible (allDeFeedback);
+        editor.setVisible (allDeFeedback);
+        strength.setText (allDeFeedback ? "STRENGTH" : "PLUGIN CONTROLS", juce::dontSendNotification);
     }
 
     void paint (juce::Graphics& g) override
@@ -175,7 +177,7 @@ private:
     {
         label.setText (labelText, juce::dontSendNotification);
         label.setColour (juce::Label::textColourId, mutedText);
-        label.setFont (juce::FontOptions (10.0f, juce::Font::bold));
+        label.setFont (juce::FontOptions (11.0f, juce::Font::bold));
         label.setJustificationType (justification);
         addAndMakeVisible (label);
     }
@@ -197,8 +199,8 @@ class LaneRow final : public juce::Component
 public:
     LaneRow (int rowIndex,
              const LaneConfig& initial,
-             PluginMode mode)
-        : index (rowIndex), config (initial), pluginMode (mode)
+             bool mixedRack)
+        : index (rowIndex), config (initial), pluginMode (initial.pluginMode)
     {
         numberLabel.setText (juce::String (rowIndex + 1), juce::dontSendNotification);
         numberLabel.setJustificationType (juce::Justification::centred);
@@ -211,14 +213,15 @@ public:
             + " -> output " + juce::String (config.outputChannel + 1) + ". Edit in Settings.");
         nameEditor.setColour (juce::TextEditor::backgroundColourId, juce::Colour (0xff101316));
         nameEditor.setColour (juce::TextEditor::outlineColourId, border);
-        nameEditor.onFocusLost = [this] { commit(); };
-        nameEditor.onReturnKey = [this] { commit(); };
+        nameEditor.onFocusLost = [this] { commitName(); };
+        nameEditor.onReturnKey = [this] { commitName(); };
         addAndMakeVisible (nameEditor);
         pluginNameLabel.setText (pluginModeName (pluginMode), juce::dontSendNotification);
         pluginNameLabel.setFont (juce::FontOptions (10.0f));
         pluginNameLabel.setColour (juce::Label::textColourId, mutedText);
         pluginNameLabel.setTooltip (pluginModeName (pluginMode) + " - change in Settings");
-        addAndMakeVisible (pluginNameLabel);
+        addChildComponent (pluginNameLabel);
+        pluginNameLabel.setVisible (mixedRack);
 
         pluginEnableToggle.setToggleState (config.pluginEnabled, juce::dontSendNotification);
         pluginEnableToggle.setButtonText (config.pluginEnabled ? "ON" : "OFF");
@@ -237,7 +240,7 @@ public:
         dryToggle.setToggleState (config.dry, juce::dontSendNotification);
         dryToggle.setColour (juce::ToggleButton::textColourId, amber);
         dryToggle.setTooltip ("Bypass the plugin and pass the input dry.");
-        dryToggle.onClick = [this] { commit(); };
+        dryToggle.onClick = [this] { if (onBypassChanged) onBypassChanged (index, dryToggle.getToggleState()); };
         addAndMakeVisible (dryToggle);
 
         strengthSlider.setSliderStyle (juce::Slider::LinearHorizontal);
@@ -334,15 +337,18 @@ public:
         addAndMakeVisible (outputMeter);
     }
 
-    LaneConfig getConfig() const
+    int getRackHeight (int availablePerLane) const
     {
-        auto result = config;
-        result.name = nameEditor.getText().trim().isNotEmpty()
-                    ? nameEditor.getText().trim()
-                    : "Vocal " + juce::String (index + 1);
-        result.dry = dryToggle.getToggleState();
-        result.pluginEnabled = pluginEnableToggle.getToggleState();
-        return result;
+        if (pluginMode == PluginMode::clearVoice) return 82;
+        if (pluginMode == PluginMode::voiceIso) return 56;
+        return pluginNameLabel.isVisible() ? 40 : juce::jlimit (32, 38, availablePerLane);
+    }
+
+    void setLaneName (const juce::String& name)
+    {
+        config.name = name;
+        if (nameEditor.getText() != name)
+            nameEditor.setText (name, false);
     }
 
     void setStatus (const LaneStatus& status, bool engineRunning, bool masterMuted)
@@ -422,28 +428,33 @@ public:
     {
         const auto layout = calculateLaneGeometry (getLocalBounds());
         numberLabel.setBounds (layout.number);
-        auto nameArea = layout.name.withSizeKeepingCentre (layout.name.getWidth(), 52);
-        nameEditor.setBounds (nameArea.removeFromTop (32));
-        pluginNameLabel.setBounds (nameArea);
+        auto nameArea = layout.name.withSizeKeepingCentre (layout.name.getWidth(), 36);
+        if (pluginNameLabel.isVisible())
+        {
+            nameEditor.setBounds (nameArea.removeFromTop (23));
+            pluginNameLabel.setBounds (nameArea);
+        }
+        else
+            nameEditor.setBounds (layout.name.withSizeKeepingCentre (layout.name.getWidth(), 25));
         inputMeter.setBounds (layout.inputMeter.withSizeKeepingCentre (layout.inputMeter.getWidth(), 10));
         strengthSlider.setBounds (layout.strength.withSizeKeepingCentre (layout.strength.getWidth(), 30));
         pluginEnableToggle.setBounds (layout.pluginEnable.withSizeKeepingCentre (layout.pluginEnable.getWidth(), 30));
-        editorButton.setBounds (layout.editor.withSizeKeepingCentre (layout.editor.getWidth(), 34));
+        editorButton.setBounds (layout.editor.withSizeKeepingCentre (layout.editor.getWidth(), 26));
         pluginMuteToggle.setBounds (layout.pluginMute.withSizeKeepingCentre (layout.pluginMute.getWidth(), 30));
         dryToggle.setBounds (layout.bypass.withSizeKeepingCentre (layout.bypass.getWidth(), 30));
         outputMeter.setBounds (layout.outputMeter.withSizeKeepingCentre (layout.outputMeter.getWidth(), 10));
         statusLabel.setBounds (layout.status);
-        removeButton.setBounds (layout.remove.withSizeKeepingCentre (layout.remove.getWidth(), 34));
+        removeButton.setBounds (layout.remove.withSizeKeepingCentre (layout.remove.getWidth(), 26));
         if (pluginMode == PluginMode::clearVoice)
         {
-            auto controls = layout.strength.withRight (layout.pluginMute.getRight()).reduced (0, 6);
-            auto top = controls.removeFromTop (30);
+            auto controls = layout.strength.withRight (layout.pluginMute.getRight()).reduced (0, 3);
+            auto top = controls.removeFromTop (24);
             strengthLabel.setBounds (top.removeFromLeft (82));
             strengthSlider.setBounds (top);
-            auto middle = controls.removeFromTop (30);
+            auto middle = controls.removeFromTop (24);
             dereverbLabel.setBounds (middle.removeFromLeft (82));
             dereverbSlider.setBounds (middle);
-            auto bottom = controls.removeFromTop (28);
+            auto bottom = controls.removeFromTop (24);
             cpuCombo.setBounds (bottom.removeFromLeft (100));
             bottom.removeFromLeft (6);
             latencyCombo.setBounds (bottom.removeFromLeft (130));
@@ -453,18 +464,19 @@ public:
         }
         else if (pluginMode == PluginMode::voiceIso)
         {
-            auto controls = layout.strength.withRight (layout.pluginMute.getRight()).reduced (0, 8);
-            auto top = controls.removeFromTop (30);
+            auto controls = layout.strength.withRight (layout.pluginMute.getRight()).reduced (0, 2);
+            auto top = controls.removeFromTop (24);
             strengthLabel.setBounds (top.removeFromLeft (82));
             strengthSlider.setBounds (top);
-            auto bottom = controls.removeFromTop (28);
+            auto bottom = controls.removeFromTop (24);
             modelHint.setBounds (bottom.removeFromLeft (240));
             pluginEnableToggle.setBounds (bottom.removeFromLeft (60));
             editorButton.setBounds (bottom.removeFromLeft (36));
         }
     }
 
-    std::function<void()> onChanged;
+    std::function<void(int, const juce::String&)> onNameChanged;
+    std::function<void(int, bool)> onBypassChanged;
     std::function<void()> onPluginControlCommitted;
     std::function<void(int)> onOpenEditor;
     std::function<void(int)> onRemove;
@@ -481,11 +493,14 @@ private:
         if (onPluginControlCommitted != nullptr) onPluginControlCommitted();
     }
 
-    void commit()
+    void commitName()
     {
-        config = getConfig();
-        if (onChanged != nullptr)
-            onChanged();
+        auto name = nameEditor.getText().trim();
+        if (name.isEmpty()) name = "Vocal " + juce::String (config.id);
+        if (name != config.name && onNameChanged)
+            onNameChanged (index, name);
+        else
+            setLaneName (name);
     }
 
     int index;
@@ -520,7 +535,7 @@ MainComponent::MainComponent (bool shouldUseSafeLaunch)
     setOpaque (true);
 
     titleLabel.setText ("DEFEEDBACK LIVE", juce::dontSendNotification);
-    titleLabel.setFont (juce::FontOptions (27.0f, juce::Font::bold));
+    titleLabel.setFont (juce::FontOptions (22.0f, juce::Font::bold));
     titleLabel.setColour (juce::Label::textColourId, text);
     addAndMakeVisible (titleLabel);
 
@@ -807,8 +822,9 @@ void MainComponent::paint (juce::Graphics& g)
 {
     g.fillAll (background);
 
-    const auto setupPanelHeight = getWidth() < 1180 ? 260 : 196;
-    auto topPanel = juce::Rectangle<int> (20, 76, getWidth() - 40, setupPanelHeight).toFloat();
+    auto content = getLocalBounds().reduced (rackMargin);
+    content.removeFromTop (headingHeight + panelGap);
+    auto topPanel = content.removeFromTop (setupHeight).toFloat();
     g.setColour (panel);
     g.fillRoundedRectangle (topPanel, 8.0f);
     g.setColour (border);
@@ -818,89 +834,75 @@ void MainComponent::paint (juce::Graphics& g)
 void MainComponent::resized()
 {
     const auto compact = getWidth() < 1180;
-    const auto setupPanelHeight = compact ? 260 : 196;
-    auto area = getLocalBounds().reduced (20);
-    auto heading = area.removeFromTop (46);
-    aboutButton.setBounds (heading.removeFromRight (compact ? 120 : 150).reduced (4, 7));
-    settingsButton.setBounds (heading.removeFromRight (100).reduced (4, 7));
-    titleLabel.setBounds (heading.removeFromLeft (compact ? 250 : 360));
+    auto area = getLocalBounds().reduced (rackMargin);
+    auto heading = area.removeFromTop (headingHeight);
+    aboutButton.setBounds (heading.removeFromRight (124).reduced (3, 3));
+    settingsButton.setBounds (heading.removeFromRight (92).reduced (3, 3));
+    titleLabel.setBounds (heading.removeFromLeft (215));
     subtitleLabel.setBounds (heading);
-    area.removeFromTop (10);
+    area.removeFromTop (panelGap);
 
-    auto setupPanel = area.removeFromTop (setupPanelHeight).reduced (16, 12);
-    auto firstLine = setupPanel.removeFromTop (54);
+    auto setup = area.removeFromTop (setupHeight).reduced (10, 5);
+    auto transport = setup.removeFromTop (44);
+    const auto placeControl = [&transport] (juce::Label& label, juce::Component& control, int width)
+    {
+        auto cell = transport.removeFromLeft (width);
+        label.setBounds (cell.removeFromTop (16));
+        control.setBounds (cell.removeFromTop (26));
+        transport.removeFromLeft (6);
+    };
+    placeControl (deviceLabel, deviceCombo, compact ? 172 : 260);
+    auto refresh = transport.removeFromLeft (compact ? 68 : 84);
+    refresh.removeFromTop (16);
+    refreshDevicesButton.setBounds (refresh.removeFromTop (26));
+    transport.removeFromLeft (8);
+    placeControl (rateLabel, rateCombo, compact ? 88 : 110);
+    placeControl (bufferLabel, bufferCombo, compact ? 104 : 112);
+    placeControl (engineLabel, startStopButton, compact ? 112 : 145);
+    outputSafetyLabel.setBounds (transport.removeFromTop (16));
+    emergencyButton.setBounds (transport.removeFromTop (26));
 
-    auto deviceArea = firstLine.removeFromLeft (compact ? 250 : 300);
-    deviceLabel.setBounds (deviceArea.removeFromTop (18));
-    deviceCombo.setBounds (deviceArea.removeFromTop (30));
-    firstLine.removeFromLeft (8);
+    auto options = setup.removeFromTop (32);
+    autoStartToggle.setBounds (options.removeFromLeft (compact ? 132 : 155));
+    launchAtLoginToggle.setBounds (options.removeFromLeft (compact ? 130 : 145));
+    resetXRunsButton.setBounds (options.removeFromLeft (110).reduced (2, 3));
+    metricsLabel.setBounds (options);
+    pluginLabel.setBounds (setup.removeFromTop (18));
+    auto remoteLine = setup.removeFromTop (28);
+    remoteControlToggle.setBounds (remoteLine.removeFromLeft (compact ? 200 : 225));
+    remoteAccessButton.setBounds (remoteLine.removeFromRight (80).reduced (2, 1));
+    copyRemoteButton.setBounds (remoteLine.removeFromRight (105).reduced (2, 1));
+    remoteStatusLabel.setBounds (remoteLine.reduced (4, 0));
 
-    auto refreshArea = firstLine.removeFromLeft (90);
-    refreshArea.removeFromTop (18);
-    refreshDevicesButton.setBounds (refreshArea.removeFromTop (30));
-    firstLine.removeFromLeft (12);
-
-    auto rateArea = firstLine.removeFromLeft (compact ? 110 : 120);
-    rateLabel.setBounds (rateArea.removeFromTop (18));
-    rateCombo.setBounds (rateArea.removeFromTop (30));
-    firstLine.removeFromLeft (12);
-
-    auto bufferArea = firstLine.removeFromLeft (compact ? 120 : 130);
-    bufferLabel.setBounds (bufferArea.removeFromTop (18));
-    bufferCombo.setBounds (bufferArea.removeFromTop (30));
-    firstLine.removeFromLeft (12);
-
-    auto transportLine = compact ? setupPanel.removeFromTop (54) : firstLine;
-    auto engineArea = transportLine.removeFromLeft (compact ? 160 : 140);
-    engineLabel.setBounds (engineArea.removeFromTop (18));
-    startStopButton.setBounds (engineArea.removeFromTop (30));
-    transportLine.removeFromLeft (10);
-
-    auto safetyArea = compact ? transportLine.removeFromLeft (280) : transportLine;
-    outputSafetyLabel.setBounds (safetyArea.removeFromTop (18));
-    emergencyButton.setBounds (safetyArea.removeFromTop (30));
-    if (compact)
-        metricsLabel.setBounds (transportLine);
-
-    auto secondLine = setupPanel.removeFromTop (38);
-    autoStartToggle.setBounds (secondLine.removeFromLeft (155));
-    launchAtLoginToggle.setBounds (secondLine.removeFromLeft (145));
-    resetXRunsButton.setBounds (secondLine.removeFromLeft (112).reduced (2, 5));
-    if (! compact)
-        metricsLabel.setBounds (secondLine);
-
-    pluginLabel.setBounds (setupPanel.removeFromTop (24));
-    auto remoteLine = setupPanel.removeFromTop (42);
-    remoteControlToggle.setBounds (remoteLine.removeFromLeft (225));
-    remoteAccessButton.setBounds (remoteLine.removeFromRight (90).reduced (2, 5));
-    copyRemoteButton.setBounds (remoteLine.removeFromRight (112).reduced (2, 5));
-    remoteStatusLabel.setBounds (remoteLine.reduced (8, 0));
-    area.removeFromTop (10);
-    alertLabel.setBounds (area.removeFromTop (34));
-    area.removeFromTop (8);
-
-    auto laneActions = area.removeFromTop (34);
-    addLaneButton.setBounds (laneActions.removeFromRight (120).reduced (0, 2));
-    routingHintLabel.setBounds (laneActions);
-    const auto headerArea = area.removeFromTop (28);
     area.removeFromTop (4);
+    alertLabel.setBounds (area.removeFromTop (26));
+    auto actions = area.removeFromTop (28);
+    addLaneButton.setBounds (actions.removeFromRight (102).reduced (0, 2));
+    routingHintLabel.setBounds (actions);
+    const auto headerArea = area.removeFromTop (18);
     laneViewport.setBounds (area);
 
-    auto totalHeight = 0;
-    for (int index = 0; index < laneRows.size(); ++index)
+    const int availablePerLane = area.getHeight() / juce::jmax (1, laneRows.size());
+    int totalHeight = 0;
+    for (auto* row : laneRows) totalHeight += row->getRackHeight (availablePerLane);
+
+    laneContainer.setSize (area.getWidth(), juce::jmax (area.getHeight(), totalHeight));
+    laneContainer.setSize (laneViewport.getMaximumVisibleWidth(), laneContainer.getHeight());
+    int y = 0;
+    for (auto* row : laneRows)
     {
-        const auto mode = config.lanes[index].pluginMode;
-        const auto rowHeight = mode == PluginMode::clearVoice ? 106 : mode == PluginMode::voiceIso ? 82 : 62;
-        laneRows[index]->setBounds (0, totalHeight, laneViewport.getMaximumVisibleWidth(), rowHeight - 2);
-        totalHeight += rowHeight;
+        const auto height = row->getRackHeight (availablePerLane);
+        row->setBounds (0, y, laneContainer.getWidth(), height - 1);
+        y += height;
     }
-    laneContainer.setSize (laneViewport.getMaximumVisibleWidth(), juce::jmax (area.getHeight(), totalHeight));
     laneHeader->setBounds (headerArea.withWidth (laneContainer.getWidth()));
 
 }
 
 void MainComponent::timerCallback()
 {
+    if (controlSaveDueMs > 0.0 && juce::Time::getMillisecondCounterHiRes() >= controlSaveDueMs)
+        saveConfig();
     updateRuntimeStatus();
 }
 
@@ -977,6 +979,62 @@ void MainComponent::refreshDeviceControls()
             bufferCombo.setSelectedId (index + 1, juce::dontSendNotification);
     }
    #endif
+    cacheRemoteDeviceState();
+}
+
+void MainComponent::cacheRemoteDeviceState()
+{
+    auto root = std::make_unique<juce::DynamicObject>();
+    juce::Array<juce::var> devices;
+    for (const auto& device : deviceChoices)
+        devices.add (device.displayName);
+    root->setProperty ("devices", devices);
+
+    root->setProperty ("selectedDevice", deviceCombo.getSelectedItemIndex());
+
+    juce::Array<juce::var> rates;
+    for (const auto rate : sampleRates)
+        rates.add (rate);
+    root->setProperty ("sampleRates", rates);
+
+    juce::Array<juce::var> buffers;
+    for (const auto size : bufferSizes)
+        buffers.add (size);
+    root->setProperty ("bufferSizes", buffers);
+
+   #if DEFEEDBACK_UI_PREVIEW
+    root->setProperty ("selectedSampleRate", 48000.0);
+    root->setProperty ("selectedBufferSize", 512);
+   #else
+    root->setProperty ("selectedSampleRate", engine.getCurrentSampleRate());
+    root->setProperty ("selectedBufferSize", engine.getCurrentBufferSize());
+   #endif
+
+    juce::StringArray inputNames;
+    juce::StringArray outputNames;
+   #if DEFEEDBACK_UI_PREVIEW
+    for (int channel = 0; channel < previewChannelCount; ++channel)
+    {
+        inputNames.add ("Input " + juce::String (channel + 1));
+        outputNames.add ("Output " + juce::String (channel + 1));
+    }
+   #else
+    inputNames = engine.getInputChannelNames();
+    outputNames = engine.getOutputChannelNames();
+   #endif
+
+    juce::Array<juce::var> inputs;
+    for (const auto& name : inputNames)
+        inputs.add (name);
+    root->setProperty ("inputChannels", inputs);
+
+    juce::Array<juce::var> outputs;
+    for (const auto& name : outputNames)
+        outputs.add (name);
+    root->setProperty ("outputChannels", outputs);
+    root->setProperty ("capacity", juce::jmin (inputNames.size(), outputNames.size()));
+
+    remoteControlServer.setDeviceState (juce::var (root.release()));
 }
 
 void MainComponent::rebuildLaneRows()
@@ -998,7 +1056,8 @@ void MainComponent::rebuildLaneRows()
    #endif
 
     const auto deviceCapacity = juce::jmin (inputNames.size(), outputNames.size());
-    laneHeader->setMode (config.pluginMode);
+    const auto rackMode = config.rackModeId();
+    laneHeader->setMode (rackMode == "defeedback");
     routingHintLabel.setText (config.rackModeName().toUpperCase() + "  |  PATCHING IN SETTINGS  |  "
                                   + juce::String (config.lanes.size()) + " LANES  |  "
                                   + juce::String (deviceCapacity) + " DEVICE I/O PAIRS",
@@ -1006,9 +1065,16 @@ void MainComponent::rebuildLaneRows()
 
     for (int index = 0; index < config.lanes.size(); ++index)
     {
-        auto* row = laneRows.add (new LaneRow (index, config.lanes[index], config.lanes[index].pluginMode));
-        row->onChanged = [this] { applyLanes(); };
-        row->onPluginControlCommitted = [this] { saveConfig(); };
+        auto* row = laneRows.add (new LaneRow (index, config.lanes.getReference (index), rackMode == "mixed"));
+        row->onNameChanged = [this] (int lane, const juce::String& name) { renameLane (lane, name); };
+        row->onBypassChanged = [this] (int lane, bool dry)
+        {
+            auto updated = config.lanes;
+            updated.getReference (lane).dry = dry;
+            if (! applyLaneConfiguration (updated, {}))
+                rebuildLaneRows();
+        };
+        row->onPluginControlCommitted = [this] { scheduleControlSave(); };
         row->onOpenEditor = [this] (int lane) { engine.openPluginEditor (lane); };
         row->onStrengthChanged = [this] (int lane, float strength)
         {
@@ -1066,28 +1132,16 @@ void MainComponent::rebuildLaneRows()
     resized();
 }
 
-void MainComponent::applyLanes()
+void MainComponent::renameLane (int index, const juce::String& name)
 {
-    juce::Array<LaneConfig> updated;
-    for (int index = 0; index < laneRows.size(); ++index)
-    {
-        auto lane = laneRows[index]->getConfig();
-        if (juce::isPositiveAndBelow (index, config.lanes.size()))
-        {
-            lane.id = config.lanes[index].id;
-            lane.pluginStateBase64 = config.lanes[index].pluginStateBase64;
-            lane.editorOpen = config.lanes[index].editorOpen;
-            lane.editorWindowState = config.lanes[index].editorWindowState;
-        }
-        updated.add (std::move (lane));
-    }
-
-    if (! applyLaneConfiguration (updated, {}))
-        juce::MessageManager::callAsync ([safe = juce::Component::SafePointer<MainComponent> (this)]
-        {
-            if (safe != nullptr)
-                safe->rebuildLaneRows();
-        });
+    auto& lane = config.lanes.getReference (index);
+    if (lane.name == name) return;
+    lane.name = name;
+    laneRows[index]->setLaneName (name);
+   #if ! DEFEEDBACK_UI_PREVIEW
+    engine.setLaneName (index, name);
+   #endif
+    scheduleControlSave();
 }
 
 bool MainComponent::applyLaneConfiguration (const juce::Array<LaneConfig>& updated,
@@ -1185,14 +1239,11 @@ int MainComponent::findLaneIndexById (int id) const
 
 void MainComponent::saveConfig()
 {
+    controlSaveDueMs = 0.0;
    #if DEFEEDBACK_UI_PREVIEW
     return;
    #else
-    const auto device = engine.getCurrentDeviceChoice();
-    config.inputDeviceName = device.inputName;
-    config.outputDeviceName = device.outputName;
-    config.sampleRate = engine.getCurrentSampleRate();
-    config.bufferSize = engine.getCurrentBufferSize();
+    engine.captureDeviceSettings (config);
     config.lanes = engine.captureLanesWithPluginState();
 
     juce::String error;
@@ -1201,10 +1252,14 @@ void MainComponent::saveConfig()
    #endif
 }
 
+void MainComponent::scheduleControlSave()
+{
+    controlSaveDueMs = juce::Time::getMillisecondCounterHiRes() + 400.0;
+}
+
 void MainComponent::storeMainWindowState (const juce::String& state)
 {
-    config.mainWindowState = state;
-    saveConfig();
+    config.mainWindowState = state; // The component destructor flushes the entire setup.
 }
 
 void MainComponent::showMessage (const juce::String& message, bool isError)
@@ -1287,16 +1342,17 @@ void MainComponent::updateRuntimeStatus()
     {
         if (juce::isPositiveAndBelow (index, statuses.size()))
         {
-            laneRows[index]->setStatus (statuses[index], engineRunning, masterMuted);
+            const auto& status = statuses.getReference (index);
+            laneRows[index]->setStatus (status, engineRunning, masterMuted);
 
-            if (! statuses[index].pluginEnabled)
+            if (! status.pluginEnabled)
                 ++inactiveCount;
-            else if (statuses[index].pluginMuted)
+            else if (status.pluginMuted)
                 ++pluginMuteCount;
-            else if (statuses[index].text.containsIgnoreCase ("invalid")
-                     || statuses[index].text.containsIgnoreCase ("duplicate"))
+            else if (status.text.containsIgnoreCase ("invalid")
+                     || status.text.containsIgnoreCase ("duplicate"))
                 ++errorCount;
-            else if (statuses[index].isDryFallback)
+            else if (status.isDryFallback)
                 ++bypassCount;
         }
     }
@@ -1668,69 +1724,10 @@ void MainComponent::publishRemoteState (const juce::Array<LaneStatus>& statuses,
                                             || runtimeMessage.containsIgnoreCase ("error")
                                             || runtimeMessage.containsIgnoreCase ("plugin mute")));
 
-    juce::Array<juce::var> devices;
-    for (const auto& device : deviceChoices)
-        devices.add (device.displayName);
-    root->setProperty ("devices", devices);
-
-    auto selectedDevice = -1;
-   #if DEFEEDBACK_UI_PREVIEW
-    selectedDevice = 0;
-   #else
-    const auto currentDevice = engine.getCurrentDeviceChoice();
-    for (int index = 0; index < deviceChoices.size(); ++index)
-        if (deviceChoices[index].inputName == currentDevice.inputName
-            && deviceChoices[index].outputName == currentDevice.outputName)
-            selectedDevice = index;
-   #endif
-    root->setProperty ("selectedDevice", selectedDevice);
-
-    juce::Array<juce::var> rates;
-    for (const auto rate : sampleRates)
-        rates.add (rate);
-    root->setProperty ("sampleRates", rates);
-
-    juce::Array<juce::var> buffers;
-    for (const auto size : bufferSizes)
-        buffers.add (size);
-    root->setProperty ("bufferSizes", buffers);
-
-   #if DEFEEDBACK_UI_PREVIEW
-    root->setProperty ("selectedSampleRate", 48000.0);
-    root->setProperty ("selectedBufferSize", 512);
-   #else
-    root->setProperty ("selectedSampleRate", engine.getCurrentSampleRate());
-    root->setProperty ("selectedBufferSize", engine.getCurrentBufferSize());
-   #endif
-
-    juce::StringArray inputNames;
-    juce::StringArray outputNames;
-   #if DEFEEDBACK_UI_PREVIEW
-    for (int channel = 0; channel < previewChannelCount; ++channel)
-    {
-        inputNames.add ("Input " + juce::String (channel + 1));
-        outputNames.add ("Output " + juce::String (channel + 1));
-    }
-   #else
-    inputNames = engine.getInputChannelNames();
-    outputNames = engine.getOutputChannelNames();
-   #endif
-
-    juce::Array<juce::var> inputs;
-    for (const auto& name : inputNames)
-        inputs.add (name);
-    root->setProperty ("inputChannels", inputs);
-
-    juce::Array<juce::var> outputs;
-    for (const auto& name : outputNames)
-        outputs.add (name);
-    root->setProperty ("outputChannels", outputs);
-    root->setProperty ("capacity", juce::jmin (inputNames.size(), outputNames.size()));
-
     juce::Array<juce::var> lanes;
     for (int index = 0; index < config.lanes.size(); ++index)
     {
-        const auto& lane = config.lanes[index];
+        const auto& lane = config.lanes.getReference (index);
         const auto status = juce::isPositiveAndBelow (index, statuses.size())
                           ? statuses[index]
                           : LaneStatus {};
@@ -1833,7 +1830,7 @@ void MainComponent::handleRemoteCommand (const juce::var& command)
             command.getProperty ("control", {}).toString(),
             static_cast<float> (command.getProperty ("value", -1.0)));
         if (error.isNotEmpty()) showMessage (error, true);
-        else if (static_cast<bool> (command.getProperty ("commit", true))) saveConfig();
+        else if (static_cast<bool> (command.getProperty ("commit", true))) scheduleControlSave();
     }
     else if (type == "refreshDevices")
     {
@@ -1995,12 +1992,7 @@ void MainComponent::handleRemoteCommand (const juce::var& command)
         }
         else
         {
-            config.lanes = updated;
-           #if ! DEFEEDBACK_UI_PREVIEW
-            engine.setLaneName (index, lane.name);
-            saveConfig();
-           #endif
-            rebuildLaneRows();
+            renameLane (index, lane.name);
             showMessage ("Lane name updated remotely.", false);
         }
     }
@@ -2014,7 +2006,7 @@ void MainComponent::handleRemoteCommand (const juce::var& command)
        #if ! DEFEEDBACK_UI_PREVIEW
         engine.setLaneStrength (index, value);
         if (static_cast<bool> (command.getProperty ("commit", false)))
-            saveConfig();
+            scheduleControlSave();
        #else
         juce::ignoreUnused (value);
        #endif

@@ -254,7 +254,20 @@ public:
         config.inputDeviceName = config.outputDeviceName = "Offline";
         config.autoStart = config.launchAtLogin = false;
         config.lanes = { { 1, "Pass-through", 2, 3, false, {}, false, {} } };
+        AppConfig saved = config;
+        saved.inputDeviceName = saved.outputDeviceName = "Previously connected interface";
+        saved.sampleRate = 96000.0;
+        saved.bufferSize = 128;
+        engine.captureDeviceSettings (saved);
+        expect (saved.inputDeviceName == "Previously connected interface"
+                && saved.outputDeviceName == saved.inputDeviceName
+                && saved.sampleRate == 96000.0 && saved.bufferSize == 128,
+                "saving without a device retains its last working setup");
         expect (engine.initialise (config).isEmpty(), "initialise dry pass tests");
+        engine.captureDeviceSettings (saved);
+        expect (saved.inputDeviceName == "Offline" && saved.outputDeviceName == "Offline"
+                && juce::approximatelyEqual (saved.sampleRate, config.sampleRate) && saved.bufferSize == config.bufferSize,
+                "a successfully opened device supplies the saved setup");
         dispatch();
         for (auto mode : { PluginMode::deFeedback, PluginMode::clearVoice, PluginMode::voiceIso })
         {
@@ -393,6 +406,16 @@ public:
                     && isolated.laneRuntimes[3].slot->getBlockSize() == 64,
                     "actual device format change rebuilds the rack");
         }
+        isolated.setEmergencyMuted (false);
+        isolated.laneRuntimes[3].slot->setLatencySamples (isolated.laneRuntimes[3].slot->getLatencySamples() + 8);
+        expect (isolated.graph.needsLatencyRebuild(), "latency change latched before stopping");
+        isolated.stop();
+        dispatch();
+        isolated.getLaneStatuses();
+        expect (isolated.isEmergencyMuted() && ! isolated.isUpdatePending(),
+                "reading a stopped rack with stale latency arms mute without scheduling another rebuild");
+        expect (isolated.start().isEmpty() && ! isolated.graph.needsLatencyRebuild() && isolated.isEmergencyMuted(),
+                "restart realigns the rack and retains mute");
         isolated.stop();
         return failures == 0 ? 0 : 1;
     }

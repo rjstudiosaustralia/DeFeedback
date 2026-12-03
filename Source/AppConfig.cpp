@@ -126,14 +126,14 @@ juce::String AppConfig::rackModeId() const
 {
     if (lanes.isEmpty()) return pluginModeId (pluginMode);
     for (const auto& lane : lanes)
-        if (lane.pluginMode != lanes[0].pluginMode) return "mixed";
-    return pluginModeId (lanes[0].pluginMode);
+        if (lane.pluginMode != lanes.getReference (0).pluginMode) return "mixed";
+    return pluginModeId (lanes.getReference (0).pluginMode);
 }
 
 juce::String AppConfig::rackModeName() const
 {
     return rackModeId() == "mixed" ? "Mixed plugins"
-        : pluginModeName (lanes.isEmpty() ? pluginMode : lanes[0].pluginMode);
+        : pluginModeName (lanes.isEmpty() ? pluginMode : lanes.getReference (0).pluginMode);
 }
 
 bool supportsSampleRate (const juce::Array<LaneConfig>& lanes, double rate)

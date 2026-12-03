@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.6 — Local multicore preview (2026-12-03)
+
+- Slimmed the native rack strips and setup area. Editing a lane name keeps audio running and retains every plugin instance.
+- Preserved the last open device settings when starting without the interface. A stopped rack with a pending latency change stays muted until it is rebuilt and manually unmuted.
+- Batched committed control changes into one settings save after a burst. Shutdown flushes the latest values. Meter updates reuse lane references and cached remote device metadata.
+- Companion 0.4.1 keeps one poll active per connection and discards responses from previous hosts.
+
 ## 0.11.5 — Local WING validation build (2026-12-02)
 
 - Restored per-worker completion events after the single-event experiment missed deadlines at 16 samples on the WING.

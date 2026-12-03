@@ -27,6 +27,7 @@ public:
     int getPort() const noexcept { return listeningPort.load(); }
     juce::StringArray getDisplayUrls() const;
 
+    void setDeviceState (const juce::var&);
     void publishState (const juce::var& state);
 
     static juce::String generateAccessCode();
@@ -44,6 +45,7 @@ private:
     CommandSink commandHandler;
 
     mutable juce::CriticalSection stateLock;
+    juce::String deviceJsonPrefix; // Message-thread only.
     juce::String currentStateJson { "{}" };
 
     mutable juce::CriticalSection authLock;

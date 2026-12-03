@@ -269,9 +269,17 @@ void RemoteControlServer::stopServer()
     }
 }
 
+void RemoteControlServer::setDeviceState (const juce::var& deviceState)
+{
+    // Both inputs are nonempty JSON objects. Cache the opening fields once so
+    // each meter tick can publish the existing flat API without re-encoding them.
+    deviceJsonPrefix = juce::JSON::toString (deviceState, true).dropLastCharacters (1) + ",";
+}
+
 void RemoteControlServer::publishState (const juce::var& state)
 {
-    const auto json = juce::JSON::toString (state, false);
+    const auto runtime = juce::JSON::toString (state, true);
+    const auto json = deviceJsonPrefix.isEmpty() ? runtime : deviceJsonPrefix + runtime.substring (1);
     const juce::ScopedLock lock (stateLock);
     currentStateJson = json;
 }

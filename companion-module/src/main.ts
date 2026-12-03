@@ -23,7 +23,8 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 	latestState?: RemoteState
 	private api?: DeFeedbackApi
 	private pollTimer?: NodeJS.Timeout
-	private destroyed = false
+	private polling = false
+	private refreshAfterPoll = false
 	private laneSignature = ''
 
 	constructor(internal: unknown) {
@@ -31,12 +32,10 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 	}
 
 	async init(config: ModuleConfig): Promise<void> {
-		this.destroyed = false
 		this.configure(config)
 	}
 
 	async destroy(): Promise<void> {
-		this.destroyed = true
 		if (this.pollTimer) clearTimeout(this.pollTimer)
 		this.pollTimer = undefined
 		this.api = undefined
@@ -60,16 +59,19 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 	}
 
 	async runCommand(command: RemoteCommand): Promise<void> {
-		if (!this.api) return
+		const api = this.api
+		if (!api) return
 		try {
 			const lane = typeof command.id === 'number' ? this.getLane(command.id) : undefined
-			await this.api.command({
+			await api.command({
 				pluginMode: lane?.pluginMode || this.latestState?.pluginMode || 'defeedback',
 				...command,
 			})
-			this.refreshSoon()
+			if (this.api !== api) return
+			if (this.polling) this.refreshAfterPoll = true
+			else this.schedulePoll(api, 50)
 		} catch (error) {
-			this.reportError(error)
+			if (this.api === api) this.reportError(error)
 		}
 	}
 
@@ -77,18 +79,22 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 		if (this.pollTimer) clearTimeout(this.pollTimer)
 		this.config = normaliseConfig(config)
 		this.api = new DeFeedbackApi(this.config)
+		this.polling = false
+		this.refreshAfterPoll = false
 		this.latestState = undefined
 		this.laneSignature = ''
 		this.updateStatus(InstanceStatus.Connecting)
 		this.updateDefinitions()
-		void this.poll()
+		void this.poll(this.api)
 	}
 
-	private async poll(): Promise<void> {
-		if (this.destroyed || !this.api) return
+	private async poll(api: DeFeedbackApi): Promise<void> {
+		if (this.api !== api || this.polling) return
+		this.polling = true
 		let nextPollDelay = this.config.pollInterval
 		try {
-			const state = await this.api.getState()
+			const state = await api.getState()
+			if (this.api !== api) return
 			this.latestState = state
 			this.updateStatus(InstanceStatus.Ok)
 
@@ -104,16 +110,21 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 			UpdateVariableValues(this)
 			this.checkAllFeedbacks()
 		} catch (error) {
+			if (this.api !== api) return
 			this.reportError(error)
 			nextPollDelay = error instanceof AuthenticationError ? 5000 : Math.max(1000, this.config.pollInterval)
 		} finally {
-			if (!this.destroyed) this.pollTimer = setTimeout(() => void this.poll(), nextPollDelay)
+			if (this.api === api) {
+				this.polling = false
+				this.schedulePoll(api, this.refreshAfterPoll ? 50 : nextPollDelay)
+				this.refreshAfterPoll = false
+			}
 		}
 	}
 
-	private refreshSoon(): void {
+	private schedulePoll(api: DeFeedbackApi, delay: number): void {
 		if (this.pollTimer) clearTimeout(this.pollTimer)
-		if (!this.destroyed) this.pollTimer = setTimeout(() => void this.poll(), 50)
+		this.pollTimer = setTimeout(() => void this.poll(api), delay)
 	}
 
 	private reportError(error: unknown): void {
