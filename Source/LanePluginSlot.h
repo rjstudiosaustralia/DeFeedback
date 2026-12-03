@@ -11,9 +11,9 @@ class LanePluginSlot final : public juce::AudioProcessor,
 {
 public:
     using Instance = juce::AudioPluginInstance;
-    LanePluginSlot() : AudioProcessor (BusesProperties()
+    explicit LanePluginSlot (int index) : AudioProcessor (BusesProperties()
         .withInput ("Input", juce::AudioChannelSet::mono(), true)
-        .withOutput ("Output", juce::AudioChannelSet::mono(), true)) {}
+        .withOutput ("Output", juce::AudioChannelSet::mono(), true)), warmupIndex (index) {}
 
     ~LanePluginSlot() override
     {
@@ -41,10 +41,27 @@ public:
             setLatencySamples (instance->getLatencySamples());
         }
     }
-    static void prepareInstance (Instance& next, double rate, int size)
+    void prepareInstance (Instance& next, double rate, int size) const
     {
         next.setRateAndBufferSizeDetails (rate, size);
         next.prepareToPlay (rate, size);
+        if (warmupIndex == 0 || size <= 0 || rate <= 0.0) return;
+
+        // Give periodic AU workloads different starting phases, before the AU
+        // receives its first live sample. Bound warm-up to 10 ms per instance
+        // even on large racks. The outputs of these silent blocks are discarded.
+        const auto phaseCount = juce::jmax (1, static_cast<int> (0.010 * rate / size));
+        const int blocks = warmupIndex % phaseCount;
+        if (blocks == 0) return;
+        juce::ScopedNoDenormals noDenormals;
+        juce::AudioBuffer<float> silence (1, size);
+        juce::MidiBuffer midi;
+        for (int i = 0; i < blocks; ++i)
+        {
+            silence.clear();
+            midi.clear();
+            next.processBlock (silence, midi);
+        }
     }
     void releaseResources() override
     {
@@ -89,6 +106,7 @@ private:
     }
 
     std::unique_ptr<Instance> instance;
+    const int warmupIndex;
     bool prepared = false;
 };
 }

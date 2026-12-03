@@ -18,6 +18,22 @@ A configuration is considered show-ready only when all of the following pass:
 - disabling a lane passes its input dry, lowers plugin CPU load, and restores the same route/settings without a graph interruption when re-enabled; and
 - `pmset -g assertions` reports the app's idle-system-sleep prevention assertion while it is open.
 
+## M6 mini and WING USB, 2026-12-02
+
+The running 0.11.1 executable matched the published preview byte for byte. On macOS 27.2.1, its Automatic mode used two audio threads for ten De-Feedback 1.1.4 mono AUs. The WING exposed 48 inputs and 48 outputs. The rack used inputs 1–10 and their corresponding outputs at 48 kHz. At the start of observation the unmuted engine had recorded 28 late player callbacks in 21,609,114 blocks. The cumulative peak was 3.303 ms at a 1.333 ms deadline. A subsequent 180-second passive observation added one miss in 135,128 blocks.
+
+With the local 0.11.2 changes, Automatic used six audio threads in the device workgroup. A muted 32-sample test with ten AUs started together missed 12,390 deadlines in 177,404 measured blocks. Stopping each AU with the live OFF control and bringing them back one at a time changed the timing while preserving their serialized state. In separate 12-second intervals ten simultaneously started instances missed 1,265 deadlines, while ten individually re-enabled instances missed zero. With all ten OFF at 64 samples, mean sampled callback load fell from 20.3% to 1.7%.
+
+A separate instrumented WING run bracketed every AU call for 16,000 blocks. All ten calls exceeded 100 µs on each of 2,667 blocks. None exceeded 100 µs on the other 13,333. On late blocks the median callback lasted 697 µs and the last-finishing thread spent 676 µs inside AU calls. The median time from the last lane finishing to completing the worker join was 2 µs. Starting the AUs with different amounts of silent pre-roll reduced the number of calls exceeding 100 µs to one or two per block. The instrumented run then recorded zero late callbacks and a 423 µs peak.
+
+In the ordinary 0.11.3 app, the staggered 32-sample rack ran muted for two minutes with zero late callbacks in 180,069 blocks and a peak of 0.444 ms. At 16 samples the 45-second trial missed one deadline in 134,863 blocks. Core Audio estimated 1.83, 2.50, 3.83 and 6.50 ms round trip at 16, 32, 64 and 128 samples respectively. The WING driver exposed no hardware XRun counter.
+
+A ten-minute unmuted run on the installed 0.11.3 build at 32 samples measured 900,012 blocks, zero late callbacks and zero additional JUCE XRuns. Peak callback duration was 0.451 ms against a 0.667 ms deadline, leaving 0.215 ms (32.3%) at the peak. Sampled average callback load was 30.09%. Nonzero input and output meter readings confirmed signal through the host. The largest polled input peak was approximately −52 dBFS. A sustained test using representative speech and music and a physical loopback measurement would extend this evidence.
+
+The installed rack remained unmuted on WING at 48 kHz, 32 samples, with Automatic and staggered warm-up enabled. All saved lane banks, channel patches, opaque AU states and exposed parameter snapshots matched the pre-test backup. The host also saved its current window position. The vendor updated three bytes in its own opaque data file during testing. The original vendor file and 0.11.1 app were backed up privately.
+
+The config, deterministic rack and isolated remote-control suites passed. The installed De-Feedback AU passed cold OFF/BYPASS, parameter restore, exact dry routing and concurrent unload/reload checks. Clear Voice and VoiceISO were unavailable on this Mac. No sampling profiler or timing-probe code was present in the production-style measurements. See the [measurement intervals and diagnostic results](benchmarks/2026-12-02-m6-wing.json).
+
 ## Development baseline
 
 Date: 2026-08-30

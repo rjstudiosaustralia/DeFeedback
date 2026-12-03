@@ -49,6 +49,10 @@ rejected = command('setParallelProcessing', enabled=True, maxThreads=65)
 assert rejected['maxProcessingThreads'] == 0 and rejected['messageError']
 rejected = command('setParallelProcessing', enabled=True, maxThreads=4294967296)
 assert rejected['maxProcessingThreads'] == 0 and rejected['messageError']
+staggered = command('setParallelProcessing', enabled=True, staggerWarmup=True)
+assert staggered['staggerPluginWarmup'] and not staggered['engineRunning'] and staggered['masterMuted']
+assert command('setParallelProcessing', enabled=True, maxThreads=2)['staggerPluginWarmup']
+assert not command('setParallelProcessing', enabled=True, maxThreads=0, staggerWarmup=False)['staggerPluginWarmup']
 for mode in ('voiceiso', 'clearvoice', 'defeedback'):
     start = command('setPluginMode', value=mode)
     for lane in start['lanes']:

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.3 — Local staggered warm-up preview (2026-12-02)
+
+- Added **Multicore + staggered warm-up** to native and browser Settings. Active plugins can process different amounts of silence during setup, spreading recurring work across hardware blocks. This adds no buffering to live audio.
+- Warm-up is opt-in. Existing racks keep their previous startup behavior. Each active AU receives less than 10 ms of silent pre-roll per preparation. OFF and host BYPASS lanes have no AU to warm up.
+
 ## 0.11.2 — Local multicore preview (2026-12-02)
 
 - Automatic thread sizing includes additional Performance cores on Macs with multiple performance tiers. Rack size, the device workgroup and the user's thread limit still bound the number of workers and the callback thread together.

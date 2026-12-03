@@ -86,3 +86,5 @@ State includes per-lane `pluginMode` and `pluginName`. Top-level `pluginMode` is
 - `setLaneClearVoiceControl`: `id`, `control: "dereverb" | "cpu" | "latency"`, normalized `value`, and `commit`.
 
 Include the target lane's current `pluginMode` with lane commands. The host rejects a mismatched plugin identity for that lane. Global master mute remains available regardless of this guard. `updateLane` still supports patches and validates exclusive routing. OFF and BYPASS pass dry audio; master mute overrides both.
+
+The multicore preview accepts optional `staggerWarmup` on `setParallelProcessing` and reports the saved preference as `staggerPluginWarmup` in state. Omitting the field preserves the current preference. The warm-up applies in multicore mode.

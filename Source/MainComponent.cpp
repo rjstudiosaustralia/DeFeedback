@@ -1536,6 +1536,7 @@ juce::String MainComponent::applySettings (const AppConfig& next)
     if (next.lanes.isEmpty()) return "At least one lane must remain in the rack.";
     if (const auto error = validateExclusiveRoutes (next.lanes); error.isNotEmpty()) return error;
     bool modeChanged = next.pluginMode != config.pluginMode
+                    || next.staggerPluginWarmup != config.staggerPluginWarmup
                     || next.parallelProcessing != config.parallelProcessing
                     || next.maxProcessingThreads != config.maxProcessingThreads;
     bool patchChanged = next.lanes.size() != config.lanes.size();
@@ -1553,19 +1554,21 @@ juce::String MainComponent::applySettings (const AppConfig& next)
     previewEngineRunning = false;
     config.pluginMode = next.pluginMode;
     config.parallelProcessing = next.parallelProcessing;
+    config.staggerPluginWarmup = next.staggerPluginWarmup;
     config.maxProcessingThreads = next.maxProcessingThreads;
     config.lanes = next.lanes;
    #else
     engine.stop();
-    engine.setParallelProcessing (next.parallelProcessing, next.maxProcessingThreads);
+    engine.setParallelProcessing (next.parallelProcessing, next.maxProcessingThreads, next.staggerPluginWarmup);
     const auto error = engine.setLanes (next.lanes);
     if (error.isEmpty())
     {
         config.pluginMode = next.pluginMode;
         config.parallelProcessing = next.parallelProcessing;
+        config.staggerPluginWarmup = next.staggerPluginWarmup;
         config.maxProcessingThreads = next.maxProcessingThreads;
     }
-    else engine.setParallelProcessing (config.parallelProcessing, config.maxProcessingThreads);
+    else engine.setParallelProcessing (config.parallelProcessing, config.maxProcessingThreads, config.staggerPluginWarmup);
     config.lanes = engine.captureLanesWithPluginState();
    #endif
     refreshAllControls();
@@ -1620,6 +1623,7 @@ void MainComponent::publishRemoteState (const juce::Array<LaneStatus>& statuses,
 {
     auto root = std::make_unique<juce::DynamicObject>();
     root->setProperty ("parallelProcessing", config.parallelProcessing);
+    root->setProperty ("staggerPluginWarmup", config.staggerPluginWarmup);
     root->setProperty ("maxProcessingThreads", config.maxProcessingThreads);
     root->setProperty ("callbackPeakMs", engine.getPeakCallbackMilliseconds());
     root->setProperty ("callbackOverruns", engine.getCallbackOverrunCount());
@@ -1790,6 +1794,7 @@ void MainComponent::handleRemoteCommand (const juce::var& command)
     {
         auto next = config;
         next.parallelProcessing = static_cast<bool> (command.getProperty ("enabled", false));
+        next.staggerPluginWarmup = static_cast<bool> (command.getProperty ("staggerWarmup", config.staggerPluginWarmup));
         const auto limit = command.getProperty ("maxThreads", config.maxProcessingThreads);
         if ((! limit.isInt() && ! limit.isInt64()) || static_cast<juce::int64> (limit) < 0 || static_cast<juce::int64> (limit) > 64)
         { showMessage ("Invalid audio thread limit.", true); return; }

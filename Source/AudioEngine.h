@@ -77,7 +77,7 @@ public:
     double getCurrentSampleRate() const;
     int getCurrentBufferSize() const;
     double getEstimatedRoundTripMilliseconds() const;
-    juce::String setParallelProcessing (bool, int maximumThreads = 0);
+    juce::String setParallelProcessing (bool, int maximumThreads = 0, bool staggerWarmup = false);
     int getProcessingThreadCount() const { return graph.getProcessingThreadCount(); }
     bool hasDeviceWorkgroup() const { return graph.hasDeviceWorkgroup(); }
     double getCpuUsage() const { return deviceManager.getCpuUsage(); }
@@ -156,6 +156,7 @@ private:
     bool running = false;
     PluginMode pluginMode = PluginMode::deFeedback;
     bool parallelProcessing = true;
+    bool staggerPluginWarmup = false;
     int maxProcessingThreads = 0;
     bool pluginAvailable = false;
     bool suppressDeviceNotifications = false;

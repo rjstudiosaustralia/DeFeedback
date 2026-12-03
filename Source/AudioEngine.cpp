@@ -46,6 +46,7 @@ juce::String AudioEngine::initialise (const AppConfig& config)
     lanes = config.lanes;
     pluginMode = config.pluginMode;
     parallelProcessing = config.parallelProcessing;
+    staggerPluginWarmup = config.staggerPluginWarmup;
     maxProcessingThreads = config.maxProcessingThreads;
 
     juce::AudioDeviceManager::AudioDeviceSetup preferred;
@@ -298,11 +299,12 @@ juce::String AudioEngine::setSampleRate (double rate)
     return error;
 }
 
-juce::String AudioEngine::setParallelProcessing (bool enabled, int maximumThreads)
+juce::String AudioEngine::setParallelProcessing (bool enabled, int maximumThreads, bool staggerWarmup)
 {
     if (running) return "Stop the engine before changing parallel processing.";
     if (maximumThreads < 0 || maximumThreads > 64) return "Thread limit must be between 0 (automatic) and 64.";
     parallelProcessing = enabled;
+    staggerPluginWarmup = staggerWarmup;
     maxProcessingThreads = maximumThreads;
     return {};
 }
@@ -606,7 +608,7 @@ void AudioEngine::setLanePluginEnabled (int laneIndex, bool shouldEnable)
         {
             if (prepared)
             {
-                LanePluginSlot::prepareInstance (*instance, rate, size);
+                slot.prepareInstance (*instance, rate, size);
                 instance->audioWorkgroupContextChanged (deviceManager.getDeviceAudioWorkgroup());
             }
             // A different latency uses the rack's existing mute-and-realign path.
@@ -750,6 +752,7 @@ juce::String AudioEngine::rebuildGraph()
     graph.configure (parallelProcessing, deviceManager.getDeviceAudioWorkgroup(), maxProcessingThreads);
 
     juce::String firstError;
+    int activePluginIndex = 0;
     std::set<int> usedInputs;
     std::set<int> usedOutputs;
 
@@ -808,12 +811,14 @@ juce::String AudioEngine::rebuildGraph()
             continue;
         }
 
-        auto slot = std::make_unique<LanePluginSlot>();
+        const auto warmupIndex = parallelProcessing && staggerPluginWarmup ? activePluginIndex : 0;
+        auto slot = std::make_unique<LanePluginSlot> (warmupIndex);
         runtime.slot = slot.get();
         if (lane.pluginEnabled && ! lane.dry)
         {
             if (auto instance = createLanePlugin (runtime, lane, sampleRate, blockSize))
             {
+                ++activePluginIndex;
                 slot->observe (*instance);
                 slot->exchange (instance);
             }

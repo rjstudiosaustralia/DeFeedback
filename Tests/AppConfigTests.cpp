@@ -27,6 +27,7 @@ int main()
     original.sampleRate = 48000.0;
     original.bufferSize = 32;
     original.maxProcessingThreads = 6;
+    original.staggerPluginWarmup = true;
     original.remoteControlEnabled = true;
     original.remoteControlPort = 9876;
     original.remoteAccessCodeRequired = false;
@@ -40,10 +41,13 @@ int main()
     auto restored = AppConfig::fromXml (*original.toXml());
     expect (restored.inputDeviceName == original.inputDeviceName, "input device round-trip");
     expect (restored.outputDeviceName == original.outputDeviceName, "output device round-trip");
+    expect (restored.staggerPluginWarmup, "staggered warm-up survives save/reload");
     expect (restored.parallelProcessing, "parallel processing survives save/reload");
     expect (restored.maxProcessingThreads == 6, "thread limit survives save/reload");
     {
         auto settings = original.toXml();
+        settings->removeAttribute ("staggerPluginWarmup");
+        expect (! AppConfig::fromXml (*settings).staggerPluginWarmup, "existing racks keep their original startup");
         settings->removeAttribute ("maxProcessingThreads");
         expect (AppConfig::fromXml (*settings).maxProcessingThreads == 0, "old settings use automatic thread limit");
         settings->setAttribute ("maxProcessingThreads", -7);

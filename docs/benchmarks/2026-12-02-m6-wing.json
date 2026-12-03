@@ -1,0 +1,3306 @@
+{
+  "date_local": "2026-12-02",
+  "hardware": "Mac mini Mac18,5, Apple M6, 2 Super / 4 Performance / 6 Efficiency, 16 GiB RAM",
+  "os": "macOS 27.2.1 (26B131)",
+  "driver": "Core Audio, Behringer WING USB, 48 inputs / 48 outputs",
+  "rack": "10 processed mono De-Feedback 1.1.4 AU lanes, inputs 1\u201310 to corresponding outputs, editors closed in saved settings",
+  "baseline_release": "v0.11.1-preview.1 (636237884b95f15682b5cf2c93f3b30531068b6a), installed executable verified against published archive",
+  "source_base": "f7a25f01d7f209b8af87e8b91e3377b2d2951679",
+  "juce": "e18f7f506c0b96f2c738a0bcd7fe6467a5005ad8",
+  "protocol": "Five-second polls of authenticated loopback status. Block, overrun and combined XRun counts are endpoint differences. Sampled callback load is the arithmetic mean of the reported smoothed load. The initial passive observation preserved existing timing history. Comparison runs warmed for five seconds before reset. The final unmuted run allowed another five seconds after unmute before resetting. No profiler was attached. Screen sharing and normal background services remained active. The USB driver returned -1 (unavailable). Analog output and packet loss were not independently measured.",
+  "runs": [
+    {
+      "label": "Original, passive",
+      "version": "0.11.1",
+      "elapsed_seconds": 180.109,
+      "sample_rate_hz": 48000,
+      "block_samples": 64,
+      "threads": 2,
+      "staggered_warmup": false,
+      "thread_cap": 0,
+      "muted": false,
+      "callback_blocks": 135128,
+      "late_callbacks": 1,
+      "combined_xrun_delta": 1,
+      "driver_xrun_delta": null,
+      "sampled_mean_callback_load_pct": 26.471,
+      "peak_ms_since_reset": 3.302792,
+      "estimated_roundtrip_ms": 3.833333,
+      "samples": [
+        {
+          "utc": "2026-12-03T02:40:40.864Z",
+          "measuredBlocks": 21609114,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 28.2407744385453,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:40:45.870Z",
+          "measuredBlocks": 21612857,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 32.472873094963724,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:40:50.876Z",
+          "measuredBlocks": 21616626,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 29.47352721105657,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:40:55.882Z",
+          "measuredBlocks": 21620378,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 25.227827416937863,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:41:00.885Z",
+          "measuredBlocks": 21624146,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 23.50703912584176,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:41:05.889Z",
+          "measuredBlocks": 21627891,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 24.77849359608959,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:41:10.895Z",
+          "measuredBlocks": 21631641,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 27.738057493634923,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:41:15.898Z",
+          "measuredBlocks": 21635409,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 28.34803750835776,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:41:20.901Z",
+          "measuredBlocks": 21639168,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 27.846687720865006,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:41:25.905Z",
+          "measuredBlocks": 21642918,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 24.594811716135183,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:41:30.909Z",
+          "measuredBlocks": 21646685,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 24.407866008755832,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:41:35.910Z",
+          "measuredBlocks": 21650450,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 24.449086585369404,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:41:40.914Z",
+          "measuredBlocks": 21654202,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 24.560947659703693,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:41:45.918Z",
+          "measuredBlocks": 21657957,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 34.12068705180084,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:41:50.921Z",
+          "measuredBlocks": 21661646,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 24.481779689617277,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:41:55.924Z",
+          "measuredBlocks": 21665406,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 24.743475496655527,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:42:00.926Z",
+          "measuredBlocks": 21669151,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 24.441897682087756,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:42:05.929Z",
+          "measuredBlocks": 21672929,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 25.617365577193485,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:42:10.932Z",
+          "measuredBlocks": 21676680,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 30.56889987412784,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:42:15.935Z",
+          "measuredBlocks": 21680439,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 23.610085282069484,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:42:20.937Z",
+          "measuredBlocks": 21684177,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 27.41206357691003,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:42:25.939Z",
+          "measuredBlocks": 21687969,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 28.725969077897613,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:42:30.940Z",
+          "measuredBlocks": 21691691,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 24.470291406349457,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:42:35.943Z",
+          "measuredBlocks": 21695452,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 24.16110767122311,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:42:40.945Z",
+          "measuredBlocks": 21699222,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 28.828036901053324,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:42:45.949Z",
+          "measuredBlocks": 21702916,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 23.92620684154106,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:42:50.953Z",
+          "measuredBlocks": 21706685,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 24.57978550471375,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:42:55.955Z",
+          "measuredBlocks": 21710457,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 33.93578038992198,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:43:00.957Z",
+          "measuredBlocks": 21714224,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 24.718141856299813,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:43:05.959Z",
+          "measuredBlocks": 21717992,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 22.88327816418075,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:43:10.961Z",
+          "measuredBlocks": 21721685,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 24.09509534802326,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:43:15.964Z",
+          "measuredBlocks": 21725478,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 23.964143908909925,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:43:20.966Z",
+          "measuredBlocks": 21729203,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 24.64496452251644,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:43:25.967Z",
+          "measuredBlocks": 21732996,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 24.188388300396447,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:43:30.969Z",
+          "measuredBlocks": 21736710,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 32.34828472733749,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:43:35.972Z",
+          "measuredBlocks": 21740439,
+          "callbackOverruns": 28,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 24.767832400997015,
+          "xruns": 28
+        },
+        {
+          "utc": "2026-12-03T02:43:40.973Z",
+          "measuredBlocks": 21744242,
+          "callbackOverruns": 29,
+          "callbackPeakMs": 3.302791666666666,
+          "cpuPercent": 28.54321525138047,
+          "xruns": 29
+        }
+      ]
+    },
+    {
+      "label": "Original, muted",
+      "version": "0.11.1",
+      "elapsed_seconds": 120.0,
+      "sample_rate_hz": 48000,
+      "block_samples": 64,
+      "threads": 2,
+      "staggered_warmup": false,
+      "thread_cap": 0,
+      "muted": true,
+      "callback_blocks": 89920,
+      "late_callbacks": 0,
+      "combined_xrun_delta": 0,
+      "driver_xrun_delta": null,
+      "sampled_mean_callback_load_pct": 26.526,
+      "peak_ms_since_reset": 1.315167,
+      "estimated_roundtrip_ms": 3.833333,
+      "samples": [
+        {
+          "utc": "2026-12-03T02:51:53.273Z",
+          "measuredBlocks": 132,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.20725,
+          "cpuPercent": 28.167299891772824,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:51:58.275Z",
+          "measuredBlocks": 3872,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.315166666666667,
+          "cpuPercent": 29.230649937887154,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:52:03.273Z",
+          "measuredBlocks": 7557,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.315166666666667,
+          "cpuPercent": 24.823371453344812,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:52:08.275Z",
+          "measuredBlocks": 11331,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.315166666666667,
+          "cpuPercent": 24.765724758209455,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:52:13.274Z",
+          "measuredBlocks": 15103,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.315166666666667,
+          "cpuPercent": 28.436571953213985,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:52:18.274Z",
+          "measuredBlocks": 18858,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.315166666666667,
+          "cpuPercent": 23.828263706302327,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:52:23.274Z",
+          "measuredBlocks": 22609,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.315166666666667,
+          "cpuPercent": 24.01363593477796,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:52:28.274Z",
+          "measuredBlocks": 26303,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.315166666666667,
+          "cpuPercent": 25.830535192845794,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:52:33.274Z",
+          "measuredBlocks": 30070,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.315166666666667,
+          "cpuPercent": 29.383547889715945,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:52:38.273Z",
+          "measuredBlocks": 33833,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.315166666666667,
+          "cpuPercent": 28.238634998398,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:52:43.274Z",
+          "measuredBlocks": 37591,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.315166666666667,
+          "cpuPercent": 27.966292109819967,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:52:48.275Z",
+          "measuredBlocks": 41343,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.315166666666667,
+          "cpuPercent": 24.452670115661963,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:52:53.274Z",
+          "measuredBlocks": 45090,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.315166666666667,
+          "cpuPercent": 27.997785625629508,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:52:58.274Z",
+          "measuredBlocks": 48861,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.315166666666667,
+          "cpuPercent": 24.416671413304066,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:53:03.274Z",
+          "measuredBlocks": 52558,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.315166666666667,
+          "cpuPercent": 25.31387735914747,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:53:08.275Z",
+          "measuredBlocks": 56330,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.315166666666667,
+          "cpuPercent": 27.508457874214198,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:53:13.274Z",
+          "measuredBlocks": 60102,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.315166666666667,
+          "cpuPercent": 25.529946521879438,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:53:18.274Z",
+          "measuredBlocks": 63871,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.315166666666667,
+          "cpuPercent": 35.17731648705648,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:53:23.274Z",
+          "measuredBlocks": 67555,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.315166666666667,
+          "cpuPercent": 24.342001308675815,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:53:28.274Z",
+          "measuredBlocks": 71323,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.315166666666667,
+          "cpuPercent": 29.860077371637665,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:53:33.274Z",
+          "measuredBlocks": 75092,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.315166666666667,
+          "cpuPercent": 26.2430946012348,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:53:38.273Z",
+          "measuredBlocks": 78849,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.315166666666667,
+          "cpuPercent": 23.21199365986087,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:53:43.274Z",
+          "measuredBlocks": 82608,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.315166666666667,
+          "cpuPercent": 24.854077887822037,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:53:48.273Z",
+          "measuredBlocks": 86298,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.315166666666667,
+          "cpuPercent": 24.74930825211131,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:53:53.273Z",
+          "measuredBlocks": 90052,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.315166666666667,
+          "cpuPercent": 24.80677331456543,
+          "xruns": 0
+        }
+      ]
+    },
+    {
+      "label": "0.11.2, fresh 64, first pre-reset poll removed",
+      "version": "0.11.2",
+      "elapsed_seconds": 115.001,
+      "sample_rate_hz": 48000,
+      "block_samples": 64,
+      "threads": 6,
+      "staggered_warmup": false,
+      "thread_cap": 0,
+      "muted": true,
+      "callback_blocks": 86264,
+      "late_callbacks": 0,
+      "combined_xrun_delta": 0,
+      "driver_xrun_delta": null,
+      "sampled_mean_callback_load_pct": 19.046,
+      "peak_ms_since_reset": 1.002167,
+      "estimated_roundtrip_ms": 3.833333,
+      "samples": [
+        {
+          "utc": "2026-12-03T02:55:56.054Z",
+          "measuredBlocks": 3700,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.967333333333333,
+          "cpuPercent": 16.843427887703815,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:56:01.056Z",
+          "measuredBlocks": 7462,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.967333333333333,
+          "cpuPercent": 23.023403909616874,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:56:06.055Z",
+          "measuredBlocks": 11217,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.967333333333333,
+          "cpuPercent": 16.75736288278284,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:56:11.057Z",
+          "measuredBlocks": 14916,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.967333333333333,
+          "cpuPercent": 17.475377333206797,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:56:16.056Z",
+          "measuredBlocks": 18685,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.002166666666667,
+          "cpuPercent": 16.27223686191944,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:56:21.055Z",
+          "measuredBlocks": 22454,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.002166666666667,
+          "cpuPercent": 19.9209728223688,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:56:26.055Z",
+          "measuredBlocks": 26160,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.002166666666667,
+          "cpuPercent": 19.99069997688471,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:56:31.058Z",
+          "measuredBlocks": 29930,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.002166666666667,
+          "cpuPercent": 20.221854630951785,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:56:36.055Z",
+          "measuredBlocks": 33686,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.002166666666667,
+          "cpuPercent": 17.896764614075085,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:56:41.056Z",
+          "measuredBlocks": 37452,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.002166666666667,
+          "cpuPercent": 19.331587371645075,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:56:46.057Z",
+          "measuredBlocks": 41218,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.002166666666667,
+          "cpuPercent": 18.541903609828527,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:56:51.056Z",
+          "measuredBlocks": 44907,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.002166666666667,
+          "cpuPercent": 17.067374660959413,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:56:56.058Z",
+          "measuredBlocks": 48684,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.002166666666667,
+          "cpuPercent": 19.98198068115746,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:57:01.057Z",
+          "measuredBlocks": 52438,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.002166666666667,
+          "cpuPercent": 16.885897030412472,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:57:06.056Z",
+          "measuredBlocks": 56208,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.002166666666667,
+          "cpuPercent": 19.591022626021854,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:57:11.055Z",
+          "measuredBlocks": 59963,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.002166666666667,
+          "cpuPercent": 23.98560239997046,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:57:16.057Z",
+          "measuredBlocks": 63709,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.002166666666667,
+          "cpuPercent": 17.241284144613072,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:57:21.056Z",
+          "measuredBlocks": 67458,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.002166666666667,
+          "cpuPercent": 19.73301274297701,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:57:26.056Z",
+          "measuredBlocks": 71225,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.002166666666667,
+          "cpuPercent": 19.62491762431255,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:57:31.056Z",
+          "measuredBlocks": 74920,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.002166666666667,
+          "cpuPercent": 16.989507686526547,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:57:36.056Z",
+          "measuredBlocks": 78672,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.002166666666667,
+          "cpuPercent": 20.51619959519722,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:57:41.056Z",
+          "measuredBlocks": 82432,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.002166666666667,
+          "cpuPercent": 16.769975827790407,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:57:46.056Z",
+          "measuredBlocks": 86197,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.002166666666667,
+          "cpuPercent": 25.51039567536747,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:57:51.055Z",
+          "measuredBlocks": 89964,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.002166666666667,
+          "cpuPercent": 16.942377428227665,
+          "xruns": 0
+        }
+      ]
+    },
+    {
+      "label": "0.11.2, 64 after individual OFF/ON",
+      "version": "0.11.2",
+      "elapsed_seconds": 120.001,
+      "sample_rate_hz": 48000,
+      "block_samples": 64,
+      "threads": 6,
+      "staggered_warmup": false,
+      "thread_cap": 0,
+      "muted": true,
+      "callback_blocks": 89999,
+      "late_callbacks": 0,
+      "combined_xrun_delta": 0,
+      "driver_xrun_delta": null,
+      "sampled_mean_callback_load_pct": 21.48,
+      "peak_ms_since_reset": 0.549667,
+      "estimated_roundtrip_ms": 3.833333,
+      "samples": [
+        {
+          "utc": "2026-12-03T02:59:53.754Z",
+          "measuredBlocks": 112,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.445416666666667,
+          "cpuPercent": 21.410388808321724,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T02:59:58.756Z",
+          "measuredBlocks": 3874,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.465833333333333,
+          "cpuPercent": 21.817199988262555,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T03:00:03.756Z",
+          "measuredBlocks": 7573,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.486583333333333,
+          "cpuPercent": 21.882872882412443,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T03:00:08.755Z",
+          "measuredBlocks": 11334,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.5235,
+          "cpuPercent": 20.93923136540757,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T03:00:13.757Z",
+          "measuredBlocks": 15105,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.5235,
+          "cpuPercent": 21.668720406798847,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T03:00:18.756Z",
+          "measuredBlocks": 18869,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.5235,
+          "cpuPercent": 21.183307235924993,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T03:00:23.756Z",
+          "measuredBlocks": 22564,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.5235,
+          "cpuPercent": 21.88688924359191,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T03:00:28.756Z",
+          "measuredBlocks": 26346,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.549666666666667,
+          "cpuPercent": 21.449492727213876,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T03:00:33.756Z",
+          "measuredBlocks": 30121,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.549666666666667,
+          "cpuPercent": 21.628137100668337,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T03:00:38.755Z",
+          "measuredBlocks": 33818,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.549666666666667,
+          "cpuPercent": 22.27587566500999,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T03:00:43.757Z",
+          "measuredBlocks": 37573,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.549666666666667,
+          "cpuPercent": 20.81543001872127,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T03:00:48.755Z",
+          "measuredBlocks": 41337,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.549666666666667,
+          "cpuPercent": 20.781588141044537,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T03:00:53.756Z",
+          "measuredBlocks": 45119,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.549666666666667,
+          "cpuPercent": 20.596305695861133,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T03:00:58.756Z",
+          "measuredBlocks": 48822,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.549666666666667,
+          "cpuPercent": 21.867817250003917,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T03:01:03.756Z",
+          "measuredBlocks": 52604,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.549666666666667,
+          "cpuPercent": 21.899660347218603,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T03:01:08.755Z",
+          "measuredBlocks": 56370,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.549666666666667,
+          "cpuPercent": 21.729308294089737,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T03:01:13.758Z",
+          "measuredBlocks": 60076,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.549666666666667,
+          "cpuPercent": 20.65608127398903,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T03:01:18.755Z",
+          "measuredBlocks": 63862,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.549666666666667,
+          "cpuPercent": 21.757760132564268,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T03:01:23.758Z",
+          "measuredBlocks": 67629,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.549666666666667,
+          "cpuPercent": 21.390692952770287,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T03:01:28.757Z",
+          "measuredBlocks": 71328,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.549666666666667,
+          "cpuPercent": 20.831212607252077,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T03:01:33.756Z",
+          "measuredBlocks": 75102,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.549666666666667,
+          "cpuPercent": 21.58947382511865,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T03:01:38.757Z",
+          "measuredBlocks": 78877,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.549666666666667,
+          "cpuPercent": 21.606955618196746,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T03:01:43.756Z",
+          "measuredBlocks": 82567,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.549666666666667,
+          "cpuPercent": 21.842465054973545,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T03:01:48.756Z",
+          "measuredBlocks": 86347,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.549666666666667,
+          "cpuPercent": 21.531406677967286,
+          "xruns": 0
+        },
+        {
+          "utc": "2026-12-03T03:01:53.755Z",
+          "measuredBlocks": 90111,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.549666666666667,
+          "cpuPercent": 21.96305383494603,
+          "xruns": 0
+        }
+      ]
+    },
+    {
+      "label": "0.11.2, fresh 32",
+      "version": "0.11.2",
+      "elapsed_seconds": 120.003,
+      "sample_rate_hz": 48000,
+      "block_samples": 32,
+      "threads": 6,
+      "staggered_warmup": false,
+      "thread_cap": 0,
+      "muted": true,
+      "callback_blocks": 177404,
+      "late_callbacks": 12390,
+      "combined_xrun_delta": 12432,
+      "driver_xrun_delta": null,
+      "sampled_mean_callback_load_pct": 21.489,
+      "peak_ms_since_reset": 1.035083,
+      "estimated_roundtrip_ms": 2.5,
+      "samples": [
+        {
+          "utc": "2026-12-03T03:02:01.494Z",
+          "measuredBlocks": 248,
+          "callbackOverruns": 20,
+          "callbackPeakMs": 0.894416666666667,
+          "cpuPercent": 22.966522662175187,
+          "xruns": 20
+        },
+        {
+          "utc": "2026-12-03T03:02:06.495Z",
+          "measuredBlocks": 7488,
+          "callbackOverruns": 514,
+          "callbackPeakMs": 1.017125,
+          "cpuPercent": 22.931116211634397,
+          "xruns": 516
+        },
+        {
+          "utc": "2026-12-03T03:02:11.495Z",
+          "measuredBlocks": 14878,
+          "callbackOverruns": 1004,
+          "callbackPeakMs": 1.017125,
+          "cpuPercent": 15.108305685010532,
+          "xruns": 1008
+        },
+        {
+          "utc": "2026-12-03T03:02:16.496Z",
+          "measuredBlocks": 22285,
+          "callbackOverruns": 1502,
+          "callbackPeakMs": 1.017125,
+          "cpuPercent": 21.415466611524707,
+          "xruns": 1507
+        },
+        {
+          "utc": "2026-12-03T03:02:21.496Z",
+          "measuredBlocks": 29688,
+          "callbackOverruns": 2005,
+          "callbackPeakMs": 1.017125,
+          "cpuPercent": 23.331075519249946,
+          "xruns": 2011
+        },
+        {
+          "utc": "2026-12-03T03:02:26.497Z",
+          "measuredBlocks": 37098,
+          "callbackOverruns": 2501,
+          "callbackPeakMs": 1.017125,
+          "cpuPercent": 30.929502808470954,
+          "xruns": 2508
+        },
+        {
+          "utc": "2026-12-03T03:02:31.497Z",
+          "measuredBlocks": 44500,
+          "callbackOverruns": 3001,
+          "callbackPeakMs": 1.017125,
+          "cpuPercent": 17.283206391314216,
+          "xruns": 3008
+        },
+        {
+          "utc": "2026-12-03T03:02:36.496Z",
+          "measuredBlocks": 51910,
+          "callbackOverruns": 3514,
+          "callbackPeakMs": 1.017125,
+          "cpuPercent": 27.40297622025465,
+          "xruns": 3524
+        },
+        {
+          "utc": "2026-12-03T03:02:41.495Z",
+          "measuredBlocks": 59314,
+          "callbackOverruns": 4092,
+          "callbackPeakMs": 1.017125,
+          "cpuPercent": 26.443599979318993,
+          "xruns": 4102
+        },
+        {
+          "utc": "2026-12-03T03:02:46.497Z",
+          "measuredBlocks": 66660,
+          "callbackOverruns": 4669,
+          "callbackPeakMs": 1.017125,
+          "cpuPercent": 22.950275766310195,
+          "xruns": 4682
+        },
+        {
+          "utc": "2026-12-03T03:02:51.496Z",
+          "measuredBlocks": 74064,
+          "callbackOverruns": 5172,
+          "callbackPeakMs": 1.017125,
+          "cpuPercent": 25.11856314579234,
+          "xruns": 5185
+        },
+        {
+          "utc": "2026-12-03T03:02:56.498Z",
+          "measuredBlocks": 81407,
+          "callbackOverruns": 5675,
+          "callbackPeakMs": 1.017125,
+          "cpuPercent": 15.771103475012133,
+          "xruns": 5688
+        },
+        {
+          "utc": "2026-12-03T03:03:01.496Z",
+          "measuredBlocks": 88902,
+          "callbackOverruns": 6229,
+          "callbackPeakMs": 1.017125,
+          "cpuPercent": 23.1232311028879,
+          "xruns": 6246
+        },
+        {
+          "utc": "2026-12-03T03:03:06.496Z",
+          "measuredBlocks": 96326,
+          "callbackOverruns": 6708,
+          "callbackPeakMs": 1.017125,
+          "cpuPercent": 17.518617276691913,
+          "xruns": 6727
+        },
+        {
+          "utc": "2026-12-03T03:03:11.496Z",
+          "measuredBlocks": 103665,
+          "callbackOverruns": 7228,
+          "callbackPeakMs": 1.017125,
+          "cpuPercent": 17.571707614324286,
+          "xruns": 7248
+        },
+        {
+          "utc": "2026-12-03T03:03:16.496Z",
+          "measuredBlocks": 111042,
+          "callbackOverruns": 7748,
+          "callbackPeakMs": 1.035083333333333,
+          "cpuPercent": 26.424475137513305,
+          "xruns": 7769
+        },
+        {
+          "utc": "2026-12-03T03:03:21.496Z",
+          "measuredBlocks": 118413,
+          "callbackOverruns": 8294,
+          "callbackPeakMs": 1.035083333333333,
+          "cpuPercent": 18.38041325003541,
+          "xruns": 8321
+        },
+        {
+          "utc": "2026-12-03T03:03:26.497Z",
+          "measuredBlocks": 125813,
+          "callbackOverruns": 8770,
+          "callbackPeakMs": 1.035083333333333,
+          "cpuPercent": 15.676244531047775,
+          "xruns": 8801
+        },
+        {
+          "utc": "2026-12-03T03:03:31.496Z",
+          "measuredBlocks": 133191,
+          "callbackOverruns": 9297,
+          "callbackPeakMs": 1.035083333333333,
+          "cpuPercent": 16.129219632649452,
+          "xruns": 9328
+        },
+        {
+          "utc": "2026-12-03T03:03:36.497Z",
+          "measuredBlocks": 140648,
+          "callbackOverruns": 9851,
+          "callbackPeakMs": 1.035083333333333,
+          "cpuPercent": 21.806452130102446,
+          "xruns": 9885
+        },
+        {
+          "utc": "2026-12-03T03:03:41.496Z",
+          "measuredBlocks": 148067,
+          "callbackOverruns": 10377,
+          "callbackPeakMs": 1.035083333333333,
+          "cpuPercent": 32.19032966977222,
+          "xruns": 10413
+        },
+        {
+          "utc": "2026-12-03T03:03:46.495Z",
+          "measuredBlocks": 155477,
+          "callbackOverruns": 10886,
+          "callbackPeakMs": 1.035083333333333,
+          "cpuPercent": 26.88690014086148,
+          "xruns": 10924
+        },
+        {
+          "utc": "2026-12-03T03:03:51.497Z",
+          "measuredBlocks": 162854,
+          "callbackOverruns": 11383,
+          "callbackPeakMs": 1.035083333333333,
+          "cpuPercent": 14.99543197147846,
+          "xruns": 11421
+        },
+        {
+          "utc": "2026-12-03T03:03:56.497Z",
+          "measuredBlocks": 170234,
+          "callbackOverruns": 11864,
+          "callbackPeakMs": 1.035083333333333,
+          "cpuPercent": 18.317267600984767,
+          "xruns": 11902
+        },
+        {
+          "utc": "2026-12-03T03:04:01.497Z",
+          "measuredBlocks": 177652,
+          "callbackOverruns": 12410,
+          "callbackPeakMs": 1.035083333333333,
+          "cpuPercent": 16.5651931255651,
+          "xruns": 12452
+        }
+      ]
+    },
+    {
+      "label": "0.11.2, fresh 128",
+      "version": "0.11.2",
+      "elapsed_seconds": 120.002,
+      "sample_rate_hz": 48000,
+      "block_samples": 128,
+      "threads": 6,
+      "staggered_warmup": false,
+      "thread_cap": 0,
+      "muted": true,
+      "callback_blocks": 45012,
+      "late_callbacks": 0,
+      "combined_xrun_delta": 0,
+      "driver_xrun_delta": null,
+      "sampled_mean_callback_load_pct": 19.486,
+      "peak_ms_since_reset": 1.128833,
+      "estimated_roundtrip_ms": 6.5,
+      "samples": [
+        {
+          "utc": "2026-12-03T03:04:09.221Z",
+          "measuredBlocks": 25,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.789291666666667,
+          "cpuPercent": 19.21768191708313,
+          "xruns": 0,
+          "peakInput": 0.001524448394775,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:04:14.221Z",
+          "measuredBlocks": 1912,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.995541666666667,
+          "cpuPercent": 19.335402626778855,
+          "xruns": 0,
+          "peakInput": 0.001485347747803,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:04:19.222Z",
+          "measuredBlocks": 3795,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.995541666666667,
+          "cpuPercent": 17.208526912425153,
+          "xruns": 0,
+          "peakInput": 0.001795530319214,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:04:24.221Z",
+          "measuredBlocks": 5676,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.995541666666667,
+          "cpuPercent": 17.63221332551031,
+          "xruns": 0,
+          "peakInput": 0.001316785812378,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:04:29.222Z",
+          "measuredBlocks": 7528,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.008166666666667,
+          "cpuPercent": 21.240500826477373,
+          "xruns": 0,
+          "peakInput": 0.001657962799072,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:04:34.221Z",
+          "measuredBlocks": 9412,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.022416666666667,
+          "cpuPercent": 19.089908317380768,
+          "xruns": 0,
+          "peakInput": 0.001416444778442,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:04:39.222Z",
+          "measuredBlocks": 11299,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.066666666666667,
+          "cpuPercent": 19.251610108935907,
+          "xruns": 0,
+          "peakInput": 0.001120090484619,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:04:44.223Z",
+          "measuredBlocks": 13150,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.066666666666667,
+          "cpuPercent": 19.693947890215984,
+          "xruns": 0,
+          "peakInput": 0.001465559005737,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:04:49.223Z",
+          "measuredBlocks": 15037,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.066666666666667,
+          "cpuPercent": 21.03702300799358,
+          "xruns": 0,
+          "peakInput": 0.00137186050415,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:04:54.223Z",
+          "measuredBlocks": 16915,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.066666666666667,
+          "cpuPercent": 21.227265268239645,
+          "xruns": 0,
+          "peakInput": 0.001837491989136,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:04:59.223Z",
+          "measuredBlocks": 18804,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.066666666666667,
+          "cpuPercent": 17.965563028481274,
+          "xruns": 0,
+          "peakInput": 0.001735687255859,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:05:04.222Z",
+          "measuredBlocks": 20649,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.066666666666667,
+          "cpuPercent": 17.401491711040155,
+          "xruns": 0,
+          "peakInput": 0.001487016677856,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:05:09.222Z",
+          "measuredBlocks": 22535,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.066666666666667,
+          "cpuPercent": 21.572324210616472,
+          "xruns": 0,
+          "peakInput": 0.00131368637085,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:05:14.222Z",
+          "measuredBlocks": 24428,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.066666666666667,
+          "cpuPercent": 20.89656382802282,
+          "xruns": 0,
+          "peakInput": 0.001854419708252,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:05:19.224Z",
+          "measuredBlocks": 26277,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.066666666666667,
+          "cpuPercent": 17.98135455305121,
+          "xruns": 0,
+          "peakInput": 0.001156330108643,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:05:24.222Z",
+          "measuredBlocks": 28161,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.066666666666667,
+          "cpuPercent": 17.456715974239827,
+          "xruns": 0,
+          "peakInput": 0.001147747039795,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:05:29.222Z",
+          "measuredBlocks": 30049,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.066666666666667,
+          "cpuPercent": 21.272053213647453,
+          "xruns": 0,
+          "peakInput": 0.001200437545776,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:05:34.222Z",
+          "measuredBlocks": 31921,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.066666666666667,
+          "cpuPercent": 20.05200455255282,
+          "xruns": 0,
+          "peakInput": 0.001313209533691,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:05:39.223Z",
+          "measuredBlocks": 33804,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.066666666666667,
+          "cpuPercent": 19.221895879757376,
+          "xruns": 0,
+          "peakInput": 0.001853227615356,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:05:44.222Z",
+          "measuredBlocks": 35653,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.066666666666667,
+          "cpuPercent": 19.116861323918393,
+          "xruns": 0,
+          "peakInput": 0.00129508972168,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:05:49.222Z",
+          "measuredBlocks": 37539,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.066666666666667,
+          "cpuPercent": 19.602564308695918,
+          "xruns": 0,
+          "peakInput": 0.00129771232605,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:05:54.221Z",
+          "measuredBlocks": 39429,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.066666666666667,
+          "cpuPercent": 19.372360493263134,
+          "xruns": 0,
+          "peakInput": 0.001439809799194,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:05:59.221Z",
+          "measuredBlocks": 41273,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.128833333333333,
+          "cpuPercent": 20.406305145076747,
+          "xruns": 0,
+          "peakInput": 0.001348972320557,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:06:04.222Z",
+          "measuredBlocks": 43152,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.128833333333333,
+          "cpuPercent": 19.76473963603598,
+          "xruns": 0,
+          "peakInput": 0.001702308654785,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:06:09.223Z",
+          "measuredBlocks": 45037,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 1.128833333333333,
+          "cpuPercent": 20.136721058896203,
+          "xruns": 0,
+          "peakInput": 0.001348495483398,
+          "peakOutput": 0
+        }
+      ]
+    },
+    {
+      "label": "0.11.3, staggered 16",
+      "version": "0.11.3",
+      "elapsed_seconds": 45.0,
+      "sample_rate_hz": 48000,
+      "block_samples": 16,
+      "threads": 6,
+      "staggered_warmup": true,
+      "thread_cap": 0,
+      "muted": true,
+      "callback_blocks": 134863,
+      "late_callbacks": 1,
+      "combined_xrun_delta": 1,
+      "driver_xrun_delta": null,
+      "sampled_mean_callback_load_pct": 35.575,
+      "peak_ms_since_reset": 0.359083,
+      "estimated_roundtrip_ms": 1.833333,
+      "samples": [
+        {
+          "utc": "2026-12-03T03:18:33.700Z",
+          "measuredBlocks": 403,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.270958333333333,
+          "cpuPercent": 41.69781191091309,
+          "xruns": 0,
+          "peakInput": 0.001228094100952,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:18:38.702Z",
+          "measuredBlocks": 15353,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.310416666666667,
+          "cpuPercent": 31.824376291474106,
+          "xruns": 0,
+          "peakInput": 0.001365184783936,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:18:43.703Z",
+          "measuredBlocks": 30342,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.310416666666667,
+          "cpuPercent": 31.69009316751922,
+          "xruns": 0,
+          "peakInput": 0.00142765045166,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:18:48.700Z",
+          "measuredBlocks": 45270,
+          "callbackOverruns": 1,
+          "callbackPeakMs": 0.359083333333333,
+          "cpuPercent": 33.92227586209546,
+          "xruns": 1,
+          "peakInput": 0.001516342163086,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:18:53.702Z",
+          "measuredBlocks": 60510,
+          "callbackOverruns": 1,
+          "callbackPeakMs": 0.359083333333333,
+          "cpuPercent": 31.884736268076864,
+          "xruns": 1,
+          "peakInput": 0.001214742660522,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:18:58.702Z",
+          "measuredBlocks": 75223,
+          "callbackOverruns": 1,
+          "callbackPeakMs": 0.359083333333333,
+          "cpuPercent": 36.68995096977688,
+          "xruns": 1,
+          "peakInput": 0.001404285430908,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:19:03.701Z",
+          "measuredBlocks": 90259,
+          "callbackOverruns": 1,
+          "callbackPeakMs": 0.359083333333333,
+          "cpuPercent": 37.97419913991601,
+          "xruns": 1,
+          "peakInput": 0.001399040222168,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:19:08.701Z",
+          "measuredBlocks": 105305,
+          "callbackOverruns": 1,
+          "callbackPeakMs": 0.359083333333333,
+          "cpuPercent": 29.086820446044264,
+          "xruns": 1,
+          "peakInput": 0.001660585403442,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:19:13.700Z",
+          "measuredBlocks": 120271,
+          "callbackOverruns": 1,
+          "callbackPeakMs": 0.359083333333333,
+          "cpuPercent": 38.204079347053096,
+          "xruns": 1,
+          "peakInput": 0.001381874084473,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:19:18.700Z",
+          "measuredBlocks": 135266,
+          "callbackOverruns": 1,
+          "callbackPeakMs": 0.359083333333333,
+          "cpuPercent": 42.776117343584765,
+          "xruns": 1,
+          "peakInput": 0.001487970352173,
+          "peakOutput": 0
+        }
+      ]
+    },
+    {
+      "label": "0.11.3, staggered 32 muted",
+      "version": "0.11.3",
+      "elapsed_seconds": 120.001,
+      "sample_rate_hz": 48000,
+      "block_samples": 32,
+      "threads": 6,
+      "staggered_warmup": true,
+      "thread_cap": 0,
+      "muted": true,
+      "callback_blocks": 180069,
+      "late_callbacks": 0,
+      "combined_xrun_delta": 0,
+      "driver_xrun_delta": null,
+      "sampled_mean_callback_load_pct": 29.81,
+      "peak_ms_since_reset": 0.444208,
+      "estimated_roundtrip_ms": 2.5,
+      "samples": [
+        {
+          "utc": "2026-12-03T03:19:26.439Z",
+          "measuredBlocks": 175,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.3795,
+          "cpuPercent": 27.74960711933475,
+          "xruns": 0,
+          "peakInput": 0.001696825027466,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:19:31.443Z",
+          "measuredBlocks": 7680,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.413958333333333,
+          "cpuPercent": 28.68565127593653,
+          "xruns": 0,
+          "peakInput": 0.001692771911621,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:19:36.442Z",
+          "measuredBlocks": 15135,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.413958333333333,
+          "cpuPercent": 29.487195813735394,
+          "xruns": 0,
+          "peakInput": 0.001264095306396,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:19:41.442Z",
+          "measuredBlocks": 22758,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.413958333333333,
+          "cpuPercent": 27.834642950618164,
+          "xruns": 0,
+          "peakInput": 0.001659393310547,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:19:46.442Z",
+          "measuredBlocks": 30250,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.413958333333333,
+          "cpuPercent": 30.09548857314203,
+          "xruns": 0,
+          "peakInput": 0.001287698745728,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:19:51.442Z",
+          "measuredBlocks": 37747,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.413958333333333,
+          "cpuPercent": 27.43467022632583,
+          "xruns": 0,
+          "peakInput": 0.001597166061401,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:19:56.443Z",
+          "measuredBlocks": 45258,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.420541666666667,
+          "cpuPercent": 28.093823372264303,
+          "xruns": 0,
+          "peakInput": 0.001344919204712,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:20:01.442Z",
+          "measuredBlocks": 52757,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.420541666666667,
+          "cpuPercent": 29.116358408169518,
+          "xruns": 0,
+          "peakInput": 0.001232385635376,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:20:06.440Z",
+          "measuredBlocks": 60182,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.421541666666667,
+          "cpuPercent": 30.726776100879764,
+          "xruns": 0,
+          "peakInput": 0.001466035842896,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:20:11.441Z",
+          "measuredBlocks": 67694,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.437125,
+          "cpuPercent": 31.34185043785885,
+          "xruns": 0,
+          "peakInput": 0.001480579376221,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:20:16.442Z",
+          "measuredBlocks": 75254,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.437125,
+          "cpuPercent": 29.243943225596503,
+          "xruns": 0,
+          "peakInput": 0.001411199569702,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:20:21.441Z",
+          "measuredBlocks": 82641,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.437125,
+          "cpuPercent": 30.982654733374133,
+          "xruns": 0,
+          "peakInput": 0.001503467559814,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:20:26.442Z",
+          "measuredBlocks": 90179,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.437125,
+          "cpuPercent": 31.758721118474316,
+          "xruns": 0,
+          "peakInput": 0.001349687576294,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:20:31.441Z",
+          "measuredBlocks": 97708,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.437125,
+          "cpuPercent": 30.34053800376232,
+          "xruns": 0,
+          "peakInput": 0.00151538848877,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:20:36.443Z",
+          "measuredBlocks": 105243,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.437125,
+          "cpuPercent": 31.247374581655983,
+          "xruns": 0,
+          "peakInput": 0.001490592956543,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:20:41.440Z",
+          "measuredBlocks": 112629,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.437125,
+          "cpuPercent": 30.196507836684116,
+          "xruns": 0,
+          "peakInput": 0.001689195632935,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:20:46.441Z",
+          "measuredBlocks": 120189,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.437125,
+          "cpuPercent": 29.426807047812805,
+          "xruns": 0,
+          "peakInput": 0.001272439956665,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:20:51.441Z",
+          "measuredBlocks": 127725,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.437125,
+          "cpuPercent": 29.627509498336263,
+          "xruns": 0,
+          "peakInput": 0.001586437225342,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:20:56.441Z",
+          "measuredBlocks": 135245,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.444208333333333,
+          "cpuPercent": 30.04353944131627,
+          "xruns": 0,
+          "peakInput": 0.001230478286743,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:21:01.441Z",
+          "measuredBlocks": 142636,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.444208333333333,
+          "cpuPercent": 30.362685659722676,
+          "xruns": 0,
+          "peakInput": 0.001426458358765,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:21:06.441Z",
+          "measuredBlocks": 150214,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.444208333333333,
+          "cpuPercent": 31.421442368377516,
+          "xruns": 0,
+          "peakInput": 0.001640796661377,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:21:11.441Z",
+          "measuredBlocks": 157753,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.444208333333333,
+          "cpuPercent": 29.921535504983837,
+          "xruns": 0,
+          "peakInput": 0.001699447631836,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:21:16.439Z",
+          "measuredBlocks": 165116,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.444208333333333,
+          "cpuPercent": 30.664880545320365,
+          "xruns": 0,
+          "peakInput": 0.001236915588379,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:21:21.442Z",
+          "measuredBlocks": 172660,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.444208333333333,
+          "cpuPercent": 29.91205896012557,
+          "xruns": 0,
+          "peakInput": 0.001669645309448,
+          "peakOutput": 0
+        },
+        {
+          "utc": "2026-12-03T03:21:26.440Z",
+          "measuredBlocks": 180244,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.444208333333333,
+          "cpuPercent": 29.531240757582783,
+          "xruns": 0,
+          "peakInput": 0.001429319381714,
+          "peakOutput": 0
+        }
+      ]
+    },
+    {
+      "label": "0.11.3, staggered 32 unmuted",
+      "version": "0.11.3",
+      "elapsed_seconds": 600.002,
+      "sample_rate_hz": 48000,
+      "block_samples": 32,
+      "threads": 6,
+      "staggered_warmup": true,
+      "thread_cap": 0,
+      "muted": false,
+      "callback_blocks": 900012,
+      "late_callbacks": 0,
+      "combined_xrun_delta": 0,
+      "driver_xrun_delta": null,
+      "sampled_mean_callback_load_pct": 30.088,
+      "peak_ms_since_reset": 0.451208,
+      "estimated_roundtrip_ms": 2.5,
+      "samples": [
+        {
+          "utc": "2026-12-03T03:22:00.571Z",
+          "measuredBlocks": 161,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.350708333333333,
+          "cpuPercent": 28.52819024809402,
+          "xruns": 0,
+          "peakInput": 0.001484632492065,
+          "peakOutput": 4.6948862291e-05
+        },
+        {
+          "utc": "2026-12-03T03:22:05.573Z",
+          "measuredBlocks": 7729,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.418541666666667,
+          "cpuPercent": 30.662257482912352,
+          "xruns": 0,
+          "peakInput": 0.001470565795898,
+          "peakOutput": 4.6504028433e-05
+        },
+        {
+          "utc": "2026-12-03T03:22:10.572Z",
+          "measuredBlocks": 15135,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.418541666666667,
+          "cpuPercent": 30.61208092829143,
+          "xruns": 0,
+          "peakInput": 0.001303434371948,
+          "peakOutput": 4.1218794649e-05
+        },
+        {
+          "utc": "2026-12-03T03:22:15.571Z",
+          "measuredBlocks": 22686,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.425958333333333,
+          "cpuPercent": 30.5436735259688,
+          "xruns": 0,
+          "peakInput": 0.001430749893188,
+          "peakOutput": 4.5244920329e-05
+        },
+        {
+          "utc": "2026-12-03T03:22:20.572Z",
+          "measuredBlocks": 30260,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.425958333333333,
+          "cpuPercent": 29.31059600987495,
+          "xruns": 0,
+          "peakInput": 0.001425743103027,
+          "peakOutput": 4.5086591854e-05
+        },
+        {
+          "utc": "2026-12-03T03:22:25.572Z",
+          "measuredBlocks": 37632,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.425958333333333,
+          "cpuPercent": 31.084058689233995,
+          "xruns": 0,
+          "peakInput": 0.001593828201294,
+          "peakOutput": 5.0401984481e-05
+        },
+        {
+          "utc": "2026-12-03T03:22:30.572Z",
+          "measuredBlocks": 45195,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.425958333333333,
+          "cpuPercent": 30.958295834425748,
+          "xruns": 0,
+          "peakInput": 0.001528024673462,
+          "peakOutput": 4.8321064241e-05
+        },
+        {
+          "utc": "2026-12-03T03:22:35.572Z",
+          "measuredBlocks": 52763,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.425958333333333,
+          "cpuPercent": 32.97641186995347,
+          "xruns": 0,
+          "peakInput": 0.001706123352051,
+          "peakOutput": 5.3953117458e-05
+        },
+        {
+          "utc": "2026-12-03T03:22:40.573Z",
+          "measuredBlocks": 60171,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.436291666666667,
+          "cpuPercent": 32.80971645778525,
+          "xruns": 0,
+          "peakInput": 0.001638174057007,
+          "peakOutput": 5.1804341638e-05
+        },
+        {
+          "utc": "2026-12-03T03:22:45.572Z",
+          "measuredBlocks": 67726,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.436291666666667,
+          "cpuPercent": 28.851429865766004,
+          "xruns": 0,
+          "peakInput": 0.001418828964233,
+          "peakOutput": 4.4867942051e-05
+        },
+        {
+          "utc": "2026-12-03T03:22:50.571Z",
+          "measuredBlocks": 75263,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.436291666666667,
+          "cpuPercent": 33.36219334330456,
+          "xruns": 0,
+          "peakInput": 0.002156972885132,
+          "peakOutput": 6.8210429163e-05
+        },
+        {
+          "utc": "2026-12-03T03:22:55.573Z",
+          "measuredBlocks": 82650,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.436291666666667,
+          "cpuPercent": 31.807438087249302,
+          "xruns": 0,
+          "peakInput": 0.001657009124756,
+          "peakOutput": 5.239996608e-05
+        },
+        {
+          "utc": "2026-12-03T03:23:00.572Z",
+          "measuredBlocks": 90192,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.436291666666667,
+          "cpuPercent": 30.008655916783884,
+          "xruns": 0,
+          "peakInput": 0.001616716384888,
+          "peakOutput": 5.1125782193e-05
+        },
+        {
+          "utc": "2026-12-03T03:23:05.574Z",
+          "measuredBlocks": 97749,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.436291666666667,
+          "cpuPercent": 30.303890854758475,
+          "xruns": 0,
+          "peakInput": 0.001393556594849,
+          "peakOutput": 4.4068750867e-05
+        },
+        {
+          "utc": "2026-12-03T03:23:10.574Z",
+          "measuredBlocks": 105150,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.436291666666667,
+          "cpuPercent": 32.218900420264475,
+          "xruns": 0,
+          "peakInput": 0.001631736755371,
+          "peakOutput": 5.1600774896e-05
+        },
+        {
+          "utc": "2026-12-03T03:23:15.572Z",
+          "measuredBlocks": 112698,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.436291666666667,
+          "cpuPercent": 30.029424088731666,
+          "xruns": 0,
+          "peakInput": 0.001503467559814,
+          "peakOutput": 4.7544486733e-05
+        },
+        {
+          "utc": "2026-12-03T03:23:20.571Z",
+          "measuredBlocks": 120119,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.436291666666667,
+          "cpuPercent": 29.273483775700043,
+          "xruns": 0,
+          "peakInput": 0.001226425170898,
+          "peakOutput": 3.8783517084e-05
+        },
+        {
+          "utc": "2026-12-03T03:23:25.573Z",
+          "measuredBlocks": 127670,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.436291666666667,
+          "cpuPercent": 28.370390916309557,
+          "xruns": 0,
+          "peakInput": 0.001569986343384,
+          "peakOutput": 4.9648027925e-05
+        },
+        {
+          "utc": "2026-12-03T03:23:30.573Z",
+          "measuredBlocks": 135200,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.436291666666667,
+          "cpuPercent": 30.797447803339516,
+          "xruns": 0,
+          "peakInput": 0.001464366912842,
+          "peakOutput": 4.6307999582e-05
+        },
+        {
+          "utc": "2026-12-03T03:23:35.572Z",
+          "measuredBlocks": 142746,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.436291666666667,
+          "cpuPercent": 32.50694865813394,
+          "xruns": 0,
+          "peakInput": 0.001472949981689,
+          "peakOutput": 4.6579425543e-05
+        },
+        {
+          "utc": "2026-12-03T03:23:40.572Z",
+          "measuredBlocks": 150121,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.436291666666667,
+          "cpuPercent": 30.723713397332585,
+          "xruns": 0,
+          "peakInput": 0.001367330551147,
+          "peakOutput": 4.3239397201e-05
+        },
+        {
+          "utc": "2026-12-03T03:23:45.573Z",
+          "measuredBlocks": 157685,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.436291666666667,
+          "cpuPercent": 29.85255211398875,
+          "xruns": 0,
+          "peakInput": 0.001776933670044,
+          "peakOutput": 5.6192366173e-05
+        },
+        {
+          "utc": "2026-12-03T03:23:50.573Z",
+          "measuredBlocks": 165252,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.436291666666667,
+          "cpuPercent": 32.3397902158948,
+          "xruns": 0,
+          "peakInput": 0.001646995544434,
+          "peakOutput": 5.2083305491e-05
+        },
+        {
+          "utc": "2026-12-03T03:23:55.572Z",
+          "measuredBlocks": 172643,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.436291666666667,
+          "cpuPercent": 29.65597429480712,
+          "xruns": 0,
+          "peakInput": 0.001672506332397,
+          "peakOutput": 5.2890038205e-05
+        },
+        {
+          "utc": "2026-12-03T03:24:00.573Z",
+          "measuredBlocks": 180209,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4365,
+          "cpuPercent": 29.40610620607699,
+          "xruns": 0,
+          "peakInput": 0.001764297485352,
+          "peakOutput": 5.5792770581e-05
+        },
+        {
+          "utc": "2026-12-03T03:24:05.571Z",
+          "measuredBlocks": 187619,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4365,
+          "cpuPercent": 33.02655290545155,
+          "xruns": 0,
+          "peakInput": 0.00203537940979,
+          "peakOutput": 6.4365252911e-05
+        },
+        {
+          "utc": "2026-12-03T03:24:10.572Z",
+          "measuredBlocks": 195174,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4365,
+          "cpuPercent": 29.226408923267105,
+          "xruns": 0,
+          "peakInput": 0.00187349319458,
+          "peakOutput": 5.9245892771e-05
+        },
+        {
+          "utc": "2026-12-03T03:24:15.574Z",
+          "measuredBlocks": 202717,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4365,
+          "cpuPercent": 28.698243170959465,
+          "xruns": 0,
+          "peakInput": 0.002102375030518,
+          "peakOutput": 6.6483873525e-05
+        },
+        {
+          "utc": "2026-12-03T03:24:20.571Z",
+          "measuredBlocks": 210234,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4365,
+          "cpuPercent": 29.841450748056225,
+          "xruns": 0,
+          "peakInput": 0.001449346542358,
+          "peakOutput": 4.583300688e-05
+        },
+        {
+          "utc": "2026-12-03T03:24:25.570Z",
+          "measuredBlocks": 217615,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4365,
+          "cpuPercent": 33.12088912566291,
+          "xruns": 0,
+          "peakInput": 0.002001523971558,
+          "peakOutput": 6.3294639403e-05
+        },
+        {
+          "utc": "2026-12-03T03:24:30.572Z",
+          "measuredBlocks": 225150,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4365,
+          "cpuPercent": 28.817281538999328,
+          "xruns": 0,
+          "peakInput": 0.001802444458008,
+          "peakOutput": 5.6999073422e-05
+        },
+        {
+          "utc": "2026-12-03T03:24:35.572Z",
+          "measuredBlocks": 232722,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4365,
+          "cpuPercent": 31.449327385368775,
+          "xruns": 0,
+          "peakInput": 0.001418590545654,
+          "peakOutput": 4.4860382332e-05
+        },
+        {
+          "utc": "2026-12-03T03:24:40.572Z",
+          "measuredBlocks": 240249,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4365,
+          "cpuPercent": 29.76572166647446,
+          "xruns": 0,
+          "peakInput": 0.001569747924805,
+          "peakOutput": 4.9640464567e-05
+        },
+        {
+          "utc": "2026-12-03T03:24:45.572Z",
+          "measuredBlocks": 247648,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4365,
+          "cpuPercent": 30.31950019020459,
+          "xruns": 0,
+          "peakInput": 0.001895189285278,
+          "peakOutput": 5.9931964643e-05
+        },
+        {
+          "utc": "2026-12-03T03:24:50.573Z",
+          "measuredBlocks": 255193,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4365,
+          "cpuPercent": 32.876781823139986,
+          "xruns": 0,
+          "peakInput": 0.00160551071167,
+          "peakOutput": 5.0771399401e-05
+        },
+        {
+          "utc": "2026-12-03T03:24:55.572Z",
+          "measuredBlocks": 262738,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4365,
+          "cpuPercent": 28.016008600371258,
+          "xruns": 0,
+          "peakInput": 0.001711368560791,
+          "peakOutput": 5.4118961998e-05
+        },
+        {
+          "utc": "2026-12-03T03:25:00.570Z",
+          "measuredBlocks": 270124,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4365,
+          "cpuPercent": 31.20879479161801,
+          "xruns": 0,
+          "peakInput": 0.001343250274658,
+          "peakOutput": 4.2477880925e-05
+        },
+        {
+          "utc": "2026-12-03T03:25:05.574Z",
+          "measuredBlocks": 277688,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4365,
+          "cpuPercent": 29.65292282412063,
+          "xruns": 0,
+          "peakInput": 0.001434564590454,
+          "peakOutput": 4.5365533879e-05
+        },
+        {
+          "utc": "2026-12-03T03:25:10.571Z",
+          "measuredBlocks": 285238,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4425,
+          "cpuPercent": 29.97476439441368,
+          "xruns": 0,
+          "peakInput": 0.001342058181763,
+          "peakOutput": 4.2440184188e-05
+        },
+        {
+          "utc": "2026-12-03T03:25:15.574Z",
+          "measuredBlocks": 292662,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4425,
+          "cpuPercent": 31.080403033480597,
+          "xruns": 0,
+          "peakInput": 0.001302480697632,
+          "peakOutput": 4.1188617615e-05
+        },
+        {
+          "utc": "2026-12-03T03:25:20.572Z",
+          "measuredBlocks": 300194,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4425,
+          "cpuPercent": 29.253030542422824,
+          "xruns": 0,
+          "peakInput": 0.001397371292114,
+          "peakOutput": 4.4189360779e-05
+        },
+        {
+          "utc": "2026-12-03T03:25:25.572Z",
+          "measuredBlocks": 307733,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4425,
+          "cpuPercent": 29.795374764592015,
+          "xruns": 0,
+          "peakInput": 0.001651287078857,
+          "peakOutput": 5.2218994824e-05
+        },
+        {
+          "utc": "2026-12-03T03:25:30.571Z",
+          "measuredBlocks": 315121,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4425,
+          "cpuPercent": 32.80414329804982,
+          "xruns": 0,
+          "peakInput": 0.001409292221069,
+          "peakOutput": 4.4566339056e-05
+        },
+        {
+          "utc": "2026-12-03T03:25:35.572Z",
+          "measuredBlocks": 322692,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4425,
+          "cpuPercent": 32.474398736075656,
+          "xruns": 0,
+          "peakInput": 0.001677751541138,
+          "peakOutput": 5.3055882745e-05
+        },
+        {
+          "utc": "2026-12-03T03:25:40.572Z",
+          "measuredBlocks": 330235,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4425,
+          "cpuPercent": 29.592674061910557,
+          "xruns": 0,
+          "peakInput": 0.001817226409912,
+          "peakOutput": 5.7466528233e-05
+        },
+        {
+          "utc": "2026-12-03T03:25:45.571Z",
+          "measuredBlocks": 337634,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4425,
+          "cpuPercent": 29.072460027859336,
+          "xruns": 0,
+          "peakInput": 0.002572059631348,
+          "peakOutput": 8.1336773292e-05
+        },
+        {
+          "utc": "2026-12-03T03:25:50.571Z",
+          "measuredBlocks": 345191,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4425,
+          "cpuPercent": 30.160002380666732,
+          "xruns": 0,
+          "peakInput": 0.001915216445923,
+          "peakOutput": 6.0565285821e-05
+        },
+        {
+          "utc": "2026-12-03T03:25:55.572Z",
+          "measuredBlocks": 352729,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4425,
+          "cpuPercent": 29.226707292184557,
+          "xruns": 0,
+          "peakInput": 0.001891613006592,
+          "peakOutput": 5.9818870795e-05
+        },
+        {
+          "utc": "2026-12-03T03:26:00.571Z",
+          "measuredBlocks": 360135,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4425,
+          "cpuPercent": 30.453554503409,
+          "xruns": 0,
+          "peakInput": 0.001959562301636,
+          "peakOutput": 6.1967642978e-05
+        },
+        {
+          "utc": "2026-12-03T03:26:05.572Z",
+          "measuredBlocks": 367678,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4425,
+          "cpuPercent": 28.871217875238553,
+          "xruns": 0,
+          "peakInput": 0.002047538757324,
+          "peakOutput": 6.4749743615e-05
+        },
+        {
+          "utc": "2026-12-03T03:26:10.573Z",
+          "measuredBlocks": 375242,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4425,
+          "cpuPercent": 30.163140343201523,
+          "xruns": 0,
+          "peakInput": 0.002568483352661,
+          "peakOutput": 8.1280311861e-05
+        },
+        {
+          "utc": "2026-12-03T03:26:15.572Z",
+          "measuredBlocks": 382622,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4425,
+          "cpuPercent": 28.21024183563902,
+          "xruns": 0,
+          "peakInput": 0.002465963363647,
+          "peakOutput": 7.7989934653e-05
+        },
+        {
+          "utc": "2026-12-03T03:26:20.572Z",
+          "measuredBlocks": 390171,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4425,
+          "cpuPercent": 30.895850082563697,
+          "xruns": 0,
+          "peakInput": 0.001579761505127,
+          "peakOutput": 5.0102335081e-05
+        },
+        {
+          "utc": "2026-12-03T03:26:25.571Z",
+          "measuredBlocks": 397739,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4425,
+          "cpuPercent": 30.194060418638312,
+          "xruns": 0,
+          "peakInput": 0.001971960067749,
+          "peakOutput": 6.235971523e-05
+        },
+        {
+          "utc": "2026-12-03T03:26:30.572Z",
+          "measuredBlocks": 405239,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.4425,
+          "cpuPercent": 30.635092472901903,
+          "xruns": 0,
+          "peakInput": 0.001534700393677,
+          "peakOutput": 5.162538946e-05
+        },
+        {
+          "utc": "2026-12-03T03:26:35.573Z",
+          "measuredBlocks": 412751,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.449125,
+          "cpuPercent": 28.629688139190932,
+          "xruns": 0,
+          "peakInput": 0.001492738723755,
+          "peakOutput": 4.7205197916e-05
+        },
+        {
+          "utc": "2026-12-03T03:26:40.572Z",
+          "measuredBlocks": 420253,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.449125,
+          "cpuPercent": 32.78011902004071,
+          "xruns": 0,
+          "peakInput": 0.00202202796936,
+          "peakOutput": 6.3943021814e-05
+        },
+        {
+          "utc": "2026-12-03T03:26:45.572Z",
+          "measuredBlocks": 427758,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.449125,
+          "cpuPercent": 31.148589244461437,
+          "xruns": 0,
+          "peakInput": 0.001723289489746,
+          "peakOutput": 5.454645725e-05
+        },
+        {
+          "utc": "2026-12-03T03:26:50.573Z",
+          "measuredBlocks": 435266,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.449125,
+          "cpuPercent": 32.80292916733204,
+          "xruns": 0,
+          "peakInput": 0.001466751098633,
+          "peakOutput": 4.6387885959e-05
+        },
+        {
+          "utc": "2026-12-03T03:26:55.572Z",
+          "measuredBlocks": 442749,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.449125,
+          "cpuPercent": 29.090733410635128,
+          "xruns": 0,
+          "peakInput": 0.001332759857178,
+          "peakOutput": 4.2146151827e-05
+        },
+        {
+          "utc": "2026-12-03T03:27:00.572Z",
+          "measuredBlocks": 450141,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.449125,
+          "cpuPercent": 31.85660737094421,
+          "xruns": 0,
+          "peakInput": 0.001230478286743,
+          "peakOutput": 3.8911679439e-05
+        },
+        {
+          "utc": "2026-12-03T03:27:05.571Z",
+          "measuredBlocks": 457704,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.449125,
+          "cpuPercent": 29.631691683734996,
+          "xruns": 0,
+          "peakInput": 0.001351118087769,
+          "peakOutput": 4.2726696847e-05
+        },
+        {
+          "utc": "2026-12-03T03:27:10.572Z",
+          "measuredBlocks": 465257,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.449125,
+          "cpuPercent": 29.603419575548944,
+          "xruns": 0,
+          "peakInput": 0.001280069351196,
+          "peakOutput": 4.0479906602e-05
+        },
+        {
+          "utc": "2026-12-03T03:27:15.572Z",
+          "measuredBlocks": 472645,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.449125,
+          "cpuPercent": 29.94967443657426,
+          "xruns": 0,
+          "peakInput": 0.001307010650635,
+          "peakOutput": 4.1331877583e-05
+        },
+        {
+          "utc": "2026-12-03T03:27:20.572Z",
+          "measuredBlocks": 480216,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.449125,
+          "cpuPercent": 30.499030566165054,
+          "xruns": 0,
+          "peakInput": 0.001412391662598,
+          "peakOutput": 4.4664364395e-05
+        },
+        {
+          "utc": "2026-12-03T03:27:25.572Z",
+          "measuredBlocks": 487635,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.449125,
+          "cpuPercent": 29.192532586492337,
+          "xruns": 0,
+          "peakInput": 0.00171422958374,
+          "peakOutput": 5.4209449445e-05
+        },
+        {
+          "utc": "2026-12-03T03:27:30.573Z",
+          "measuredBlocks": 495196,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.449125,
+          "cpuPercent": 33.23334522980472,
+          "xruns": 0,
+          "peakInput": 0.001569509506226,
+          "peakOutput": 4.9632933951e-05
+        },
+        {
+          "utc": "2026-12-03T03:27:35.571Z",
+          "measuredBlocks": 502766,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.449125,
+          "cpuPercent": 28.33841910510109,
+          "xruns": 0,
+          "peakInput": 0.001261472702026,
+          "peakOutput": 3.9891820052e-05
+        },
+        {
+          "utc": "2026-12-03T03:27:40.572Z",
+          "measuredBlocks": 510155,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.449125,
+          "cpuPercent": 30.258079250840158,
+          "xruns": 0,
+          "peakInput": 0.00123119354248,
+          "peakOutput": 3.8934296754e-05
+        },
+        {
+          "utc": "2026-12-03T03:27:45.572Z",
+          "measuredBlocks": 517710,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.449125,
+          "cpuPercent": 31.34205516832665,
+          "xruns": 0,
+          "peakInput": 0.001382350921631,
+          "peakOutput": 4.371437899e-05
+        },
+        {
+          "utc": "2026-12-03T03:27:50.571Z",
+          "measuredBlocks": 525129,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.449125,
+          "cpuPercent": 29.70196867939871,
+          "xruns": 0,
+          "peakInput": 0.001591920852661,
+          "peakOutput": 5.0341655879e-05
+        },
+        {
+          "utc": "2026-12-03T03:27:55.572Z",
+          "measuredBlocks": 532681,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.449125,
+          "cpuPercent": 29.83105605404413,
+          "xruns": 0,
+          "peakInput": 0.00150990486145,
+          "peakOutput": 4.77480462e-05
+        },
+        {
+          "utc": "2026-12-03T03:28:00.573Z",
+          "measuredBlocks": 540218,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.449125,
+          "cpuPercent": 28.919822977687538,
+          "xruns": 0,
+          "peakInput": 0.002200365066528,
+          "peakOutput": 6.9582616561e-05
+        },
+        {
+          "utc": "2026-12-03T03:28:05.572Z",
+          "measuredBlocks": 547737,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.449125,
+          "cpuPercent": 29.53586860959301,
+          "xruns": 0,
+          "peakInput": 0.001665592193604,
+          "peakOutput": 5.2671377489e-05
+        },
+        {
+          "utc": "2026-12-03T03:28:10.572Z",
+          "measuredBlocks": 555262,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.449125,
+          "cpuPercent": 29.021874908062905,
+          "xruns": 0,
+          "peakInput": 0.001410961151123,
+          "peakOutput": 4.4619126129e-05
+        },
+        {
+          "utc": "2026-12-03T03:28:15.573Z",
+          "measuredBlocks": 562669,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.449125,
+          "cpuPercent": 29.421026492422513,
+          "xruns": 0,
+          "peakInput": 0.001622676849365,
+          "peakOutput": 5.1314258599e-05
+        },
+        {
+          "utc": "2026-12-03T03:28:20.572Z",
+          "measuredBlocks": 570234,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.449125,
+          "cpuPercent": 29.05301316606962,
+          "xruns": 0,
+          "peakInput": 0.001846313476562,
+          "peakOutput": 5.8386365708e-05
+        },
+        {
+          "utc": "2026-12-03T03:28:25.573Z",
+          "measuredBlocks": 577730,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.450416666666667,
+          "cpuPercent": 28.27000005164796,
+          "xruns": 0,
+          "peakInput": 0.001299619674683,
+          "peakOutput": 4.1098151996e-05
+        },
+        {
+          "utc": "2026-12-03T03:28:30.572Z",
+          "measuredBlocks": 585126,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.450416666666667,
+          "cpuPercent": 29.80522912562288,
+          "xruns": 0,
+          "peakInput": 0.001452207565308,
+          "peakOutput": 4.5923472499e-05
+        },
+        {
+          "utc": "2026-12-03T03:28:35.572Z",
+          "measuredBlocks": 592653,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 29.499240999385783,
+          "xruns": 0,
+          "peakInput": 0.001567840576172,
+          "peakOutput": 4.9580157793e-05
+        },
+        {
+          "utc": "2026-12-03T03:28:40.573Z",
+          "measuredBlocks": 600198,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 30.33239861429643,
+          "xruns": 0,
+          "peakInput": 0.002000570297241,
+          "peakOutput": 6.3264466007e-05
+        },
+        {
+          "utc": "2026-12-03T03:28:45.571Z",
+          "measuredBlocks": 607721,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 30.065459575772614,
+          "xruns": 0,
+          "peakInput": 0.00138258934021,
+          "peakOutput": 4.372192052e-05
+        },
+        {
+          "utc": "2026-12-03T03:28:50.571Z",
+          "measuredBlocks": 615129,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 31.182802465706512,
+          "xruns": 0,
+          "peakInput": 0.001383781433105,
+          "peakOutput": 4.3759617256e-05
+        },
+        {
+          "utc": "2026-12-03T03:28:55.572Z",
+          "measuredBlocks": 622729,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 30.020842921287105,
+          "xruns": 0,
+          "peakInput": 0.001343488693237,
+          "peakOutput": 4.2485429731e-05
+        },
+        {
+          "utc": "2026-12-03T03:29:00.573Z",
+          "measuredBlocks": 630257,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 30.74978922936223,
+          "xruns": 0,
+          "peakInput": 0.001334667205811,
+          "peakOutput": 4.2206465878e-05
+        },
+        {
+          "utc": "2026-12-03T03:29:05.573Z",
+          "measuredBlocks": 637651,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 29.0839175268583,
+          "xruns": 0,
+          "peakInput": 0.001192808151245,
+          "peakOutput": 3.7720426917e-05
+        },
+        {
+          "utc": "2026-12-03T03:29:10.571Z",
+          "measuredBlocks": 645239,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 29.66310315188928,
+          "xruns": 0,
+          "peakInput": 0.001567840576172,
+          "peakOutput": 4.9580157793e-05
+        },
+        {
+          "utc": "2026-12-03T03:29:15.572Z",
+          "measuredBlocks": 652648,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 29.61375631797433,
+          "xruns": 0,
+          "peakInput": 0.001347064971924,
+          "peakOutput": 4.2598523578e-05
+        },
+        {
+          "utc": "2026-12-03T03:29:20.572Z",
+          "measuredBlocks": 660181,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 29.02117292431603,
+          "xruns": 0,
+          "peakInput": 0.001624345779419,
+          "peakOutput": 5.1367034757e-05
+        },
+        {
+          "utc": "2026-12-03T03:29:25.572Z",
+          "measuredBlocks": 667741,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 30.262066033573063,
+          "xruns": 0,
+          "peakInput": 0.001356601715088,
+          "peakOutput": 4.2900108383e-05
+        },
+        {
+          "utc": "2026-12-03T03:29:30.573Z",
+          "measuredBlocks": 675270,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 28.599449285011115,
+          "xruns": 0,
+          "peakInput": 0.0012366771698,
+          "peakOutput": 3.910770829e-05
+        },
+        {
+          "utc": "2026-12-03T03:29:35.572Z",
+          "measuredBlocks": 682676,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 29.574500261450797,
+          "xruns": 0,
+          "peakInput": 0.001354217529297,
+          "peakOutput": 4.2824711272e-05
+        },
+        {
+          "utc": "2026-12-03T03:29:40.572Z",
+          "measuredBlocks": 690209,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 31.10722905549125,
+          "xruns": 0,
+          "peakInput": 0.001434326171875,
+          "peakOutput": 4.5358003263e-05
+        },
+        {
+          "utc": "2026-12-03T03:29:45.571Z",
+          "measuredBlocks": 697761,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 29.849435525237944,
+          "xruns": 0,
+          "peakInput": 0.001486778259277,
+          "peakOutput": 4.7016706958e-05
+        },
+        {
+          "utc": "2026-12-03T03:29:50.572Z",
+          "measuredBlocks": 705126,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 29.856952988795193,
+          "xruns": 0,
+          "peakInput": 0.001477479934692,
+          "peakOutput": 4.6722663683e-05
+        },
+        {
+          "utc": "2026-12-03T03:29:55.571Z",
+          "measuredBlocks": 712660,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 29.911819958031522,
+          "xruns": 0,
+          "peakInput": 0.001541376113892,
+          "peakOutput": 4.8743266234e-05
+        },
+        {
+          "utc": "2026-12-03T03:30:00.573Z",
+          "measuredBlocks": 720188,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 27.398258546606392,
+          "xruns": 0,
+          "peakInput": 0.001677751541138,
+          "peakOutput": 5.3055897297e-05
+        },
+        {
+          "utc": "2026-12-03T03:30:05.571Z",
+          "measuredBlocks": 727705,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 31.672795989973228,
+          "xruns": 0,
+          "peakInput": 0.001545190811157,
+          "peakOutput": 6.3545005105e-05
+        },
+        {
+          "utc": "2026-12-03T03:30:10.573Z",
+          "measuredBlocks": 735262,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 30.225998430229474,
+          "xruns": 0,
+          "peakInput": 0.00140380859375,
+          "peakOutput": 4.6205856052e-05
+        },
+        {
+          "utc": "2026-12-03T03:30:15.572Z",
+          "measuredBlocks": 742668,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 30.408131561035596,
+          "xruns": 0,
+          "peakInput": 0.001544952392578,
+          "peakOutput": 6.0870814195e-05
+        },
+        {
+          "utc": "2026-12-03T03:30:20.572Z",
+          "measuredBlocks": 750192,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 28.92930791466336,
+          "xruns": 0,
+          "peakInput": 0.00136137008667,
+          "peakOutput": 4.3053572881e-05
+        },
+        {
+          "utc": "2026-12-03T03:30:25.571Z",
+          "measuredBlocks": 757726,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 28.928116246071017,
+          "xruns": 0,
+          "peakInput": 0.001638889312744,
+          "peakOutput": 5.1036713558e-05
+        },
+        {
+          "utc": "2026-12-03T03:30:30.572Z",
+          "measuredBlocks": 765121,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 29.643830671359474,
+          "xruns": 0,
+          "peakInput": 0.001403570175171,
+          "peakOutput": 4.7668760089e-05
+        },
+        {
+          "utc": "2026-12-03T03:30:35.573Z",
+          "measuredBlocks": 772686,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 29.995659530336365,
+          "xruns": 0,
+          "peakInput": 0.001525402069092,
+          "peakOutput": 5.0758008001e-05
+        },
+        {
+          "utc": "2026-12-03T03:30:40.570Z",
+          "measuredBlocks": 780266,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 29.862032836552586,
+          "xruns": 0,
+          "peakInput": 0.001458883285522,
+          "peakOutput": 4.616356091e-05
+        },
+        {
+          "utc": "2026-12-03T03:30:45.572Z",
+          "measuredBlocks": 787684,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 30.2136134321623,
+          "xruns": 0,
+          "peakInput": 0.00139856338501,
+          "peakOutput": 4.4227039325e-05
+        },
+        {
+          "utc": "2026-12-03T03:30:50.572Z",
+          "measuredBlocks": 795242,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 27.326310167117967,
+          "xruns": 0,
+          "peakInput": 0.001566171646118,
+          "peakOutput": 4.9527392548e-05
+        },
+        {
+          "utc": "2026-12-03T03:30:55.571Z",
+          "measuredBlocks": 802658,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 29.65856670226555,
+          "xruns": 0,
+          "peakInput": 0.001894474029541,
+          "peakOutput": 5.9954418248e-05
+        },
+        {
+          "utc": "2026-12-03T03:31:00.571Z",
+          "measuredBlocks": 810174,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 30.089521800068958,
+          "xruns": 0,
+          "peakInput": 0.001255989074707,
+          "peakOutput": 3.9733164158e-05
+        },
+        {
+          "utc": "2026-12-03T03:31:05.572Z",
+          "measuredBlocks": 817717,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 27.754865402334605,
+          "xruns": 0,
+          "peakInput": 0.001779317855835,
+          "peakOutput": 5.6267763284e-05
+        },
+        {
+          "utc": "2026-12-03T03:31:10.571Z",
+          "measuredBlocks": 825126,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 30.364750036746695,
+          "xruns": 0,
+          "peakInput": 0.001510620117188,
+          "peakOutput": 4.7770674428e-05
+        },
+        {
+          "utc": "2026-12-03T03:31:15.572Z",
+          "measuredBlocks": 832678,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 28.971771076849024,
+          "xruns": 0,
+          "peakInput": 0.001639127731323,
+          "peakOutput": 5.184820111e-05
+        },
+        {
+          "utc": "2026-12-03T03:31:20.571Z",
+          "measuredBlocks": 840220,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 31.482664779354536,
+          "xruns": 0,
+          "peakInput": 0.001475811004639,
+          "peakOutput": 4.6762084821e-05
+        },
+        {
+          "utc": "2026-12-03T03:31:25.572Z",
+          "measuredBlocks": 847749,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 29.808276084549245,
+          "xruns": 0,
+          "peakInput": 0.001298904418945,
+          "peakOutput": 4.6741959522e-05
+        },
+        {
+          "utc": "2026-12-03T03:31:30.571Z",
+          "measuredBlocks": 855128,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 28.287425673553813,
+          "xruns": 0,
+          "peakInput": 0.001286745071411,
+          "peakOutput": 4.1620274715e-05
+        },
+        {
+          "utc": "2026-12-03T03:31:35.573Z",
+          "measuredBlocks": 862684,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 29.415614760114632,
+          "xruns": 0,
+          "peakInput": 0.001256942749023,
+          "peakOutput": 4.3186111725e-05
+        },
+        {
+          "utc": "2026-12-03T03:31:40.573Z",
+          "measuredBlocks": 870223,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 28.457305064506265,
+          "xruns": 0,
+          "peakInput": 0.001796245574951,
+          "peakOutput": 5.6874305301e-05
+        },
+        {
+          "utc": "2026-12-03T03:31:45.573Z",
+          "measuredBlocks": 877754,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 27.825058952305504,
+          "xruns": 0,
+          "peakInput": 0.001505136489868,
+          "peakOutput": 4.8622510803e-05
+        },
+        {
+          "utc": "2026-12-03T03:31:50.571Z",
+          "measuredBlocks": 885135,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 25.22125801911964,
+          "xruns": 0,
+          "peakInput": 0.001534461975098,
+          "peakOutput": 4.8524630984e-05
+        },
+        {
+          "utc": "2026-12-03T03:31:55.573Z",
+          "measuredBlocks": 892663,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 30.253537921618367,
+          "xruns": 0,
+          "peakInput": 0.001683235168457,
+          "peakOutput": 5.49016695e-05
+        },
+        {
+          "utc": "2026-12-03T03:32:00.573Z",
+          "measuredBlocks": 900173,
+          "callbackOverruns": 0,
+          "callbackPeakMs": 0.451208333333333,
+          "cpuPercent": 32.28587477457672,
+          "xruns": 0,
+          "peakInput": 0.001394033432007,
+          "peakOutput": 4.4083830289e-05
+        }
+      ]
+    }
+  ],
+  "live_plugin_unload": {
+    "buffer_samples": 64,
+    "threads": 6,
+    "muted": true,
+    "lanes": 10,
+    "reported_callback_load_pct": {
+      "before": [
+        20.249,
+        17.0044,
+        23.8353,
+        23.5489,
+        16.9267
+      ],
+      "off": [
+        1.6119,
+        1.5537,
+        1.7158,
+        1.9871,
+        1.6324
+      ],
+      "after": [
+        21.4944,
+        20.8894,
+        21.3126,
+        21.3201,
+        21.9192
+      ]
+    },
+    "result": "All ten host OFF switches released their controls. All ten AUs re-enabled. Every saved lane bank, route, opaque AU state and parameter snapshot compared equal to the private baseline."
+  },
+  "instrumented_callback_analysis": {
+    "method": "Separate temporary diagnostic build of the audio engine, actual WING input/output with final master mute, same rate, buffer and private ten-lane rack. Recorded monotonic timestamps before/after each AU processBlock, lane boundaries and the worker join in preallocated storage. All CSV output occurred after the engine stopped. Bracketed AU time includes any OS preemption inside the call. Instrumented peaks are diagnostic observations. The installed preview has no per-lane timing probe.",
+    "units": "microseconds",
+    "slow_call_definition": "elapsed AU call > 100 microseconds",
+    "criticalAU": "Sum of AU call elapsed times on the thread that finished the last lane in the block.",
+    "aligned": {
+      "blocks": 16000,
+      "late": 1013,
+      "deadline_us": 666.6666666666666,
+      "au_call_us_quantiles": {
+        "0.5": 10.958,
+        "0.8": 17.375,
+        "0.9": 299.292,
+        "0.93": 343.0,
+        "0.95": 405.083,
+        "0.99": 541.125,
+        "0.999": 670.625,
+        "1": 846.25
+      },
+      "overrun_gap_histogram": [
+        [
+          6,
+          423
+        ],
+        [
+          12,
+          218
+        ],
+        [
+          18,
+          124
+        ],
+        [
+          24,
+          119
+        ],
+        [
+          30,
+          38
+        ],
+        [
+          36,
+          26
+        ],
+        [
+          42,
+          18
+        ],
+        [
+          48,
+          16
+        ],
+        [
+          54,
+          11
+        ],
+        [
+          60,
+          5
+        ]
+      ],
+      "slow_au_calls_per_block_histogram": {
+        "0": 13333,
+        "10": 2667
+      },
+      "late_median": {
+        "us": 697.458,
+        "criticalAU": 676.209,
+        "maxAU": 564.333,
+        "sumAU": 3650.376,
+        "tailAfterLastLane": 2.083,
+        "postJoin": 0.917,
+        "preDispatch": 9.708,
+        "slowCalls": 10
+      },
+      "on_time_median": {
+        "us": 48.417,
+        "criticalAU": 21.958,
+        "maxAU": 15.292,
+        "sumAU": 113.583,
+        "tailAfterLastLane": 1.625,
+        "postJoin": 0.5,
+        "preDispatch": 9.625,
+        "slowCalls": 0
+      },
+      "worst_us": 984.667
+    },
+    "staggered": {
+      "blocks": 16000,
+      "late": 0,
+      "deadline_us": 666.6666666666666,
+      "au_call_us_quantiles": {
+        "0.5": 10.875,
+        "0.8": 15.417,
+        "0.9": 166.625,
+        "0.93": 175.5,
+        "0.95": 184.667,
+        "0.99": 226.916,
+        "0.999": 325.459,
+        "1": 394.667
+      },
+      "overrun_gap_histogram": [],
+      "slow_au_calls_per_block_histogram": {
+        "1": 5333,
+        "2": 10667
+      },
+      "on_time_median": {
+        "us": 196.333,
+        "criticalAU": 180.917,
+        "maxAU": 172.833,
+        "sumAU": 418.333,
+        "tailAfterLastLane": 2.375,
+        "postJoin": 0.541,
+        "preDispatch": 3.333,
+        "slowCalls": 2.0
+      },
+      "worst_us": 422.708
+    }
+  },
+  "active_lane_sweep": {
+    "method": "At 32 samples, 12-second muted intervals. Disabled all ten, then re-enabled AUs individually while the engine continued to render. Lane count and worker pool held constant. First and last cases both have ten active plugins and differ in startup timing.",
+    "runs": [
+      {
+        "active": 10,
+        "blocks": 17717,
+        "late": 1265,
+        "peakMs": 0.95325,
+        "endLoad": 16.212661715951636,
+        "threads": 6
+      },
+      {
+        "active": 0,
+        "blocks": 17869,
+        "late": 0,
+        "peakMs": 0.055458333333333,
+        "endLoad": 3.100005030421652,
+        "threads": 6
+      },
+      {
+        "active": 1,
+        "blocks": 17966,
+        "late": 0,
+        "peakMs": 0.55325,
+        "endLoad": 6.478111278065201,
+        "threads": 6
+      },
+      {
+        "active": 4,
+        "blocks": 18040,
+        "late": 0,
+        "peakMs": 0.299875,
+        "endLoad": 12.494120326099818,
+        "threads": 6
+      },
+      {
+        "active": 6,
+        "blocks": 18007,
+        "late": 0,
+        "peakMs": 0.378125,
+        "endLoad": 14.388606267679297,
+        "threads": 6
+      },
+      {
+        "active": 8,
+        "blocks": 18005,
+        "late": 0,
+        "peakMs": 0.449,
+        "endLoad": 24.388319765328003,
+        "threads": 6
+      },
+      {
+        "active": 10,
+        "blocks": 18049,
+        "late": 0,
+        "peakMs": 0.498083333333333,
+        "endLoad": 24.568968688954072,
+        "threads": 6
+      }
+    ]
+  },
+  "environment_observations": {
+    "idle_sleep_assertions": "Both display and system assertions observed under the preview PID",
+    "low_power_mode": false,
+    "background": "Screen sharing, WindowServer, Codex and Core Audio running. USB audio daemon active. Unplug/reboot, other vendors and other physical Macs were not exercised."
+  }
+}

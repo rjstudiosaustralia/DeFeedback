@@ -1,4 +1,5 @@
 #include "../Source/ParallelRackProcessor.h"
+#include "../Source/LanePluginSlot.h"
 #include <iostream>
 #include <thread>
 
@@ -13,13 +14,14 @@ struct Probe
 {
     std::atomic<int> active { 0 }, maximum { 0 }, calls { 0 }, reentries { 0 };
 };
-class TestProcessor final : public juce::AudioProcessor
+class TestProcessor final : public juce::AudioPluginInstance
 {
 public:
     TestProcessor (int samples, float gainIn, Probe& probeIn)
-        : AudioProcessor (BusesProperties().withInput ("In", juce::AudioChannelSet::mono(), true)
+        : AudioPluginInstance (BusesProperties().withInput ("In", juce::AudioChannelSet::mono(), true)
                                           .withOutput ("Out", juce::AudioChannelSet::mono(), true)),
           delaySamples (samples), gain (gainIn), probe (probeIn) { setLatencySamples (samples); }
+    void fillInPluginDescription (juce::PluginDescription& d) const override { d.name = getName(); }
     const juce::String getName() const override { return "Deterministic test delay"; }
     void prepareToPlay (double, int) override { delay.assign (static_cast<size_t> (delaySamples), 0.0f); position = 0; }
     void releaseResources() override {}
@@ -137,6 +139,37 @@ std::vector<float> render (bool parallel, int blockSize, Probe& probe)
 int main()
 {
     juce::ScopedJuceInitialiser_GUI gui;
+    for (const auto rate : { 44100.0, 96000.0 })
+    for (const int size : { 32, 64, 128, 512 })
+    for (const int ordinal : { 0, 1, 8, 257 })
+    {
+        Probe probe;
+        defeedback::LanePluginSlot slot (ordinal);
+        std::unique_ptr<juce::AudioPluginInstance> instance = std::make_unique<TestProcessor> (3, 1.0f, probe);
+        slot.observe (*instance);
+        slot.exchange (instance);
+        slot.prepareToPlay (rate, size);
+        const int warmupCalls = probe.calls.load();
+        expect (warmupCalls >= 0 && warmupCalls * size < rate * 0.010,
+                "silent pre-roll is bounded across rack sizes and sample rates");
+        if (ordinal == 0) expect (warmupCalls == 0, "ordinary mode has no pre-roll");
+        if (ordinal == 1 && size < rate * 0.005) expect (warmupCalls == 1, "second AU is primed one block ahead");
+
+        juce::AudioBuffer<float> audio (1, size);
+        juce::MidiBuffer midi;
+        audio.clear();
+        audio.setSample (0, 0, 1.0f);
+        slot.processBlock (audio, midi);
+        expect (probe.calls.load() == warmupCalls + 1, "each live block invokes the prepared AU once");
+        for (int i = 0; i < size; ++i)
+        {
+            const float expected = i == 3 ? 1.0f : 0.0f;
+            expect (std::memcmp (audio.getReadPointer (0) + i, &expected, sizeof (float)) == 0,
+                    "pre-roll preserves the first live impulse and its exact latency");
+        }
+        slot.releaseResources();
+    }
+
     for (int blockSize : { 32, 64, 128, 512 })
     {
         Probe serial, parallel;

@@ -4,6 +4,8 @@ Select **Settings → Plugin processing → Multicore** to process independent l
 
 Version 0.11.1 avoids full lane redraws on each meter tick. The native display shows average AUDIO load, the PEAK callback duration against its block deadline, LATE callbacks exceeding that deadline, and DEVICE driver-reported XRuns. Peak and counts reset with RESET XRUNS. DEVICE shows N/A when unsupported, not a misleading zero. Driver and callback counts can describe the same incident. The legacy combined XRun value remains available in the remote API for compatibility.
 
+**LATENCY** estimates the input-to-output trip through the device and rack. It includes the device's reported input and output latencies and the rack's longest compensated plugin delay. If the driver reports zero total I/O latency, the host uses two buffers for the I/O estimate. **PEAK** shows the longest measured player callback followed by its deadline. At 48 kHz, 32 samples allow 0.667 ms for the whole output block. A display of `0.444/0.667 ms` leaves 0.223 ms of headroom on the slowest measured block.
+
 The new callback measurement includes the player buffer copies, plugin rendering and worker completion waits. It excludes device-manager work before and after the player call. It uses two monotonic clock reads and atomic counters per callback, with no logging or allocation on the audio thread. Timing counters persist across stop/start until reset; device/rate/buffer changes reset them.
 
 The separate `DeFeedback Live Multicore.app` uses bundle ID `au.com.rjstudiosaustralia.defeedback-live.multicore`, its own single-instance identity, and its own settings at `~/Library/Application Support/RJ Studios Australia/DeFeedback Live Multicore/settings.xml`. Its defaults disable auto-start and launch at login. The optional remote defaults to port 8767 and remains disabled until selected. This preview does not import or overwrite the released app's settings.
@@ -20,6 +22,12 @@ The separate `DeFeedback Live Multicore.app` uses bundle ID `au.com.rjstudiosaus
 - Settings changes, worker teardown, graph construction, plugin serialization and editors stay off the audio workers. The host switches OFF and ON between whole device callbacks. It saves and destroys a detached AU on the message thread. An empty slot retains its reported latency for the aligned dry connection.
 
 Apple's [audio workgroup guidance](https://developer.apple.com/documentation/audiotoolbox/understanding-audio-workgroups) describes why auxiliary real-time threads should join the device workgroup. A device exposing a workgroup does not by itself prove successful scheduling under live load.
+
+## Staggered plugin warm-up
+
+From 0.11.3, the optional **Multicore + staggered warm-up** setting prepares active plugins with different amounts of silent pre-roll before publishing them to the rack. No physical input is consumed and no warm-up output reaches the device. The amount cycles with lane order and stays below 10 ms per plugin. Live blocks keep the same channel mapping, deadlines, latency alignment and final mute. Ordinary Multicore or Serial keeps the original startup behavior for plugins whose initial internal state should be preserved without pre-roll.
+
+On one WING at 48 kHz and 32 samples, ten De-Feedback 1.1.4 instances started together did their heavier work on the same block every six blocks. Staggered warm-up spread those calls across the six blocks without adding a pipeline delay. The cadence and benefit can differ with other plugins. [Measurements and methods](benchmarks/2026-12-02-m6-wing.json)
 
 ## Build and run separately
 

@@ -311,10 +311,13 @@ public:
         // Inactive modes must not even reach AU discovery on a fresh host.
         AudioEngine isolated;
         isolated.deviceManager.addAudioDeviceType (std::make_unique<MemoryDeviceType>());
+        config.staggerPluginWarmup = true;
+        config.bufferSize = 32;
         config.lanes.clear();
         config.lanes.add ({ 1, "Active", 0, 1, false, {}, false, {} });
         config.lanes.add ({ 2, "Off", 1, 0, false, {}, false, {} });
         config.lanes.add ({ 3, "Dry", 2, 2, true, {}, false, {} });
+        config.lanes.add ({ 4, "Second active", 3, 3, false, {}, false, {} });
         config.lanes.getReference (1).pluginMode = PluginMode::clearVoice;
         config.lanes.getReference (1).pluginEnabled = false;
         config.lanes.getReference (2).pluginMode = PluginMode::voiceIso;
@@ -326,9 +329,13 @@ public:
         expect (isolated.laneRuntimes[0].plugin() != nullptr
                 && isolated.laneRuntimes[1].plugin() == nullptr && isolated.laneRuntimes[2].plugin() == nullptr,
                 "only the active lane owns a plugin");
+        expect (isolated.laneRuntimes[3].plugin() != nullptr, "second AU prepared with staggered warm-up");
         isolated.setLanePluginEnabled (0, false);
+        isolated.setLanePluginEnabled (3, false);
         pump (isolated, 48, false, false, false, true);
         isolated.setEmergencyMuted (true);
+        isolated.setLanePluginEnabled (3, true);
+        auto* retained = isolated.laneRuntimes[3].plugin();
         auto* device = dynamic_cast<MemoryDevice*> (isolated.deviceManager.getCurrentAudioDevice());
         if (device == nullptr || device->callback == nullptr) return 1;
         std::atomic<bool> finish { false }, leakedAudio { false };
@@ -358,6 +365,7 @@ public:
         finish.store (true);
         render.join();
         expect (callbacks.load() > 0 && ! leakedAudio.load(), "master mute holds throughout concurrent AU changes");
+        expect (retained != nullptr && isolated.laneRuntimes[3].plugin() == retained, "other active AU survives live toggles");
         isolated.stop();
         return failures == 0 ? 0 : 1;
     }

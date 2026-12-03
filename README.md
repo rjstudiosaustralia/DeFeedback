@@ -10,6 +10,8 @@ It is deliberately not a general-purpose DAW. The operator selects one Core Audi
 > [!CAUTION]
 > This is an engineering preview, not a show-qualified safety system. Use it entirely at your own risk. Live feedback and routing mistakes can produce sudden high sound levels, hearing damage, or equipment damage. Begin every test with the master outputs muted and validate the complete interface, console, network, and loudspeaker signal path before passing live audio. See the [full disclaimer](DISCLAIMER.md).
 
+In the local 0.11.3 multicore preview, **Settings → Plugin processing → Multicore + staggered warm-up** can reduce callback peaks when several plugins do expensive work at the same time. It starts each active instance with a different number of silent blocks. All live lanes still process the same input time slice and keep their existing delay compensation. Applying the setting stops and mutes audio. The option defaults off. [WING measurements](docs/benchmarks/2026-12-02-m6-wing.json)
+
 ## Download
 
 ### [Download DeFeedback Live 0.10.0 for Apple Silicon →](https://github.com/rjstudiosaustralia/DeFeedback/releases/download/v0.10.0/DeFeedback-Live-0.10.0-adhoc-arm64.zip)

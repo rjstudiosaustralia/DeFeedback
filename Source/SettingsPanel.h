@@ -18,15 +18,17 @@ public:
         processingLabel.setText ("PLUGIN PROCESSING", juce::dontSendNotification);
         processingMode.addItem ("Multicore", 1);
         processingMode.addItem ("Serial (one audio thread)", 2);
-        processingMode.setSelectedId (draft.parallelProcessing ? 1 : 2, juce::dontSendNotification);
-        processingMode.setTooltip ("Parallel lanes share real-time audio workers. Serial can be faster for a small rack or very small buffers. Changing this stops and mutes audio.");
+        processingMode.addItem ("Multicore + staggered warm-up", 3);
+        processingMode.setSelectedId (draft.parallelProcessing ? (draft.staggerPluginWarmup ? 3 : 1) : 2,
+                                      juce::dontSendNotification);
+        processingMode.setTooltip ("Staggered warm-up feeds each active plugin a few silent blocks before live audio starts. This can spread periodic plugin load without adding round-trip latency. Changing this setting stops and mutes audio.");
         threadLimit.addItem ("Automatic thread limit", 1);
         for (int count = 1; count <= 64; ++count)
             threadLimit.addItem (juce::String (count) + " audio threads maximum", count + 1);
         threadLimit.setSelectedId (draft.maxProcessingThreads + 1, juce::dontSendNotification);
         threadLimit.setEnabled (draft.parallelProcessing);
         threadLimit.setTooltip ("Includes the device callback. The actual count is also limited by lanes, performance cores and the audio device. Try 4, 6 or 8 when plugins create their own workers.");
-        processingMode.onChange = [this] { threadLimit.setEnabled (processingMode.getSelectedId() == 1); };
+        processingMode.onChange = [this] { threadLimit.setEnabled (processingMode.getSelectedId() != 2); };
         modeLabel.setText ("PLUGIN FOR ALL LANES", juce::dontSendNotification);
         populatePlugins (allPlugins);
         allPlugins.setSelectedId (static_cast<int> (draft.pluginMode) + 1, juce::dontSendNotification);
@@ -48,7 +50,8 @@ public:
         applyButton.onClick = [this]
         {
             commitPatches();
-            draft.parallelProcessing = processingMode.getSelectedId() == 1;
+            draft.parallelProcessing = processingMode.getSelectedId() != 2;
+            draft.staggerPluginWarmup = processingMode.getSelectedId() == 3;
             draft.maxProcessingThreads = threadLimit.getSelectedId() - 1;
             const auto validation = validateExclusiveRoutes (draft.lanes);
             const auto result = validation.isNotEmpty() ? validation : onApply (draft);
