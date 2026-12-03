@@ -10,7 +10,7 @@ To use one plugin everywhere, choose it under **PLUGIN FOR ALL LANES** and click
 
 Each lane remembers a separate AU state, exposed parameter snapshot, dry bypass, enabled state and editor layout for each plugin. Switching a lane back restores its plugin settings while retaining its current name and route. First use starts from fresh vendor settings. Other lanes retain their latest controls when the graph rebuilds.
 
-De-Feedback's AU identity, Strength scale and plugin Mute are preserved. In every mode, plugin OFF now suspends DSP and passes input audio dry; BYPASS also passes dry. Master output mute still overrides both. Clear Voice uses a separate, fixed AU identity (`aufx/Cv11/FabS`); the host never scans unrelated plugins or loads Clear Voice v1.0 in place of v1.1.
+De-Feedback's AU identity, Strength scale and plugin Mute are preserved. In every mode, plugin OFF unloads its Audio Unit and passes input audio dry; BYPASS also passes dry. Master output mute still overrides both. Clear Voice uses a separate, fixed AU identity (`aufx/Cv11/FabS`); the host never scans unrelated plugins or loads Clear Voice v1.0 in place of v1.1.
 
 ## Clear Voice controls
 
@@ -20,7 +20,7 @@ De-Feedback's AU identity, Strength scale and plugin Mute are preserved. In ever
 | Dereverb | Scale 0–10; only effective when Strength is above zero. |
 | CPU | LOW / HIGH. Host changes require a stopped engine. |
 | Latency | ZERO / LOW. Host changes require a stopped engine, with graph reconstruction on restart. |
-| Plugin on/off | Suspends that instance and passes input audio dry, retaining settings. |
+| Plugin on/off | Unloads that instance and passes input audio dry, retaining settings. |
 | Bypass | Host dry pass, as in De-Feedback mode. |
 | UI | Opens the installed plugin's native editor. |
 
@@ -35,7 +35,7 @@ VoiceISO **1.0.6** is bound to the installed AU identity `aufx/Viso/Maze` and `V
 - **Strength 0–120%** controls the published AU parameter **Amount**. The AU value is normalized 0–1; its factory value is 0.833333 (100%). New lanes retain the vendor's factory settings. Zero is reported as dry.
 - **Full / Lite** is selected in the native plugin editor using the lane's **UI** button on the Mac. Stop the engine before changing model. The AU exposes no model parameter; the host preserves the opaque state returned by the plugin and does not rewrite private model bytes.
 - The published **Bypass** parameter is observed separately from host BYPASS. A native bypass is reported as dry. There is no VoiceISO Mute, Dereverb, CPU or latency selector in the host.
-- **OFF** suspends plugin DSP and passes input audio dry. Host **BYPASS** passes dry audio. Both continue through the master output gate and output meter.
+- **OFF** unloads the instance and passes input audio dry. Host **BYPASS** passes dry audio. Both continue through the master output gate and output meter.
 - There is no application-imposed VoiceISO channel limit. Add lanes up to the connected device's I/O capacity and choose the number your Mac can process at the selected buffer.
 - The installed AU accepted mono processing at 44.1, 48, 88.2, 96, 176.4 and 192 kHz in offline tests. Its reported delay was zero at the tested factory setting; any reported graph delay is included in the host latency estimate.
 
@@ -43,7 +43,7 @@ The [official VoiceISO site](https://voiceiso.com/) describes Full as the highes
 
 ## OFF and BYPASS in every mode
 
-When the engine is running, both controls keep audio passing on the lane's existing patch. OFF selects a dry feed while suspending the plugin; ON resumes the retained instance. BYPASS selects dry routing. The master mute still zeros outputs, and STOP ENGINE still stops audio. De-Feedback's own Mute is audible only when its processed path is selected.
+When the engine is running, both controls keep audio passing on the lane's existing patch. OFF selects the aligned dry feed and unloads the plugin. ON creates an instance from its saved state. Host BYPASS also unloads the instance. The master mute still zeros outputs, and STOP ENGINE still stops audio. De-Feedback's own Mute is audible only when its processed path is selected.
 
 The output meter has processed and dry inputs. Its preallocated copy selects the dry input for OFF; JUCE aligns the two inputs to the graph delay, including Clear Voice LOW latency. Switching OFF/ON changes suspension and dry selection together between callbacks; plugin reset, state capture and editor work stay outside that short callback lock. No graph reconstruction or allocation is added to the OFF/ON audio path.
 
@@ -84,6 +84,6 @@ The test uses a memory-only audio device through the production device manager/p
 
 Pass `--functional` to the integration executable to skip the optional multi-lane timing loops while retaining restoration, routing, control, warm-up, rate/buffer and output-gate assertions. AU re-serialization is not required to return identical bytes; tests verify delivery of the original saved bank and the actual restored control values.
 
-VoiceISO-specific checks: run the same integration executable with `--voiceiso`. All-mode OFF/BYPASS checks: `--pass-through`. The latter verifies sample-exact dry audio after reported graph delay, output metering, retained plugin Mute, repeated OFF/ON transitions without replacing nodes, reconstruction while OFF, and master mute precedence. Tests open only the memory device.
+VoiceISO-specific checks: run the same integration executable with `--voiceiso`. All-mode OFF/BYPASS checks: `--pass-through`. The latter verifies sample-exact dry audio after reported graph delay, output metering, retained plugin Mute, repeated AU unload and state restoration, reconstruction while OFF, and master mute precedence. Tests open only the memory device.
 
 Mixed-rack integration checks: `DeFeedbackPluginTests --mixed`. This exercises simultaneous instances of all three plugins, per-lane controls, state restoration, reorder safety, XML restart, rate restrictions, dry OFF output and master mute. `python3 Tests/RemoteModeTests.py` targets only the isolated QA app on port 8766 and tests the mixed remote workflow.

@@ -43,13 +43,30 @@ public:
 int hardwareThreadLimit()
 {
    #if JUCE_MAC
-    // Apple Silicon performance cores are the conservative starting point.
-    // Core Audio's workgroup recommendation may lower this further.
-    int performanceCores = 0;
-    size_t bytes = sizeof (performanceCores);
-    if (sysctlbyname ("hw.perflevel0.physicalcpu", &performanceCores, &bytes, nullptr, 0) == 0
-        && performanceCores > 0)
-        return performanceCores;
+    const auto readCount = [] (const char* name)
+    {
+        int count = 0;
+        size_t bytes = sizeof (count);
+        return sysctlbyname (name, &count, &bytes, nullptr, 0) == 0 ? count : 0;
+    };
+    // Level zero is the fastest tier. Some CPUs also have a second
+    // performance tier before the efficiency cores. Enumerate during setup.
+    const auto fastest = readCount ("hw.perflevel0.physicalcpu");
+    if (fastest > 0)
+    {
+        int count = fastest;
+        const auto levels = readCount ("hw.nperflevels");
+        for (int level = 1; level < levels; ++level)
+        {
+            const auto prefix = "hw.perflevel" + juce::String (level);
+            char name[64] {};
+            size_t bytes = sizeof (name);
+            if (sysctlbyname ((prefix + ".name").toRawUTF8(), name, &bytes, nullptr, 0) == 0
+                && juce::String::fromUTF8 (name, static_cast<int> (bytes)).equalsIgnoreCase ("Performance"))
+                count += readCount ((prefix + ".physicalcpu").toRawUTF8());
+        }
+        return count;
+    }
    #endif
     return juce::jmax (1, juce::SystemStats::getNumPhysicalCpus());
 }

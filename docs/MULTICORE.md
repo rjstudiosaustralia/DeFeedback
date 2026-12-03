@@ -1,4 +1,4 @@
-# Multicore preview — 0.11.1
+# Multicore preview
 
 Select **Settings → Plugin processing → Multicore** to process independent lanes concurrently. **Serial (one audio thread)** provides a comparison and fallback. The thread-limit selector caps the total audio threads, including the device callback; Automatic retains the existing core/workgroup limit. Changing either setting stops the engine and arms master mute; restart and unmute explicitly. Existing settings without the multicore preference remain serial. Fresh configurations default to multicore, with an automatic thread limit.
 
@@ -17,7 +17,7 @@ The separate `DeFeedback Live Multicore.app` uses bundle ID `au.com.rjstudiosaus
 - Every worker completes the current block before output is copied. There is no added block of buffering. The tradeoff is that one stalled plugin can still hold up the entire callback; this is not crash or hang isolation.
 - Each mono graph aligns its dry and processed paths. The rack then aligns every lane to the longest lane latency, and master mute gates the final result after those delays. All inputs are copied before outputs are written, preserving crossed patches.
 - A plugin latency notification latches silence immediately. The UI's regular status update arms master mute and schedules a rebuild while callbacks are detached. A manual unmute is required afterwards.
-- Settings changes, worker teardown, graph construction, plugin serialization and editors stay off the audio workers. Existing ON/OFF transitions use the rack callback lock across the whole dispatch/completion cycle.
+- Settings changes, worker teardown, graph construction, plugin serialization and editors stay off the audio workers. The host switches OFF and ON between whole device callbacks. It saves and destroys a detached AU on the message thread. An empty slot retains its reported latency for the aligned dry connection.
 
 Apple's [audio workgroup guidance](https://developer.apple.com/documentation/audiotoolbox/understanding-audio-workgroups) describes why auxiliary real-time threads should join the device workgroup. A device exposing a workgroup does not by itself prove successful scheduling under live load.
 

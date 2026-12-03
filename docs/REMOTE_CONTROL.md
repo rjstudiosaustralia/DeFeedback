@@ -28,7 +28,7 @@ The browser can:
 - reset the session XRun counter;
 - add, remove, and rename lanes;
 - change exclusive mono input/output routes;
-- enable or suspend each De-Feedback instance without losing its route or settings;
+- load or unload each lane’s selected Audio Unit without losing its route or settings;
 - adjust De-Feedback Strength and plugin Mute;
 - enable or disable dry bypass; and
 - change auto-start and launch-at-login preferences.

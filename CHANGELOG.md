@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.2 — Local multicore preview (2026-12-02)
+
+- Automatic thread sizing includes additional Performance cores on Macs with multiple performance tiers. Rack size, the device workgroup and the user's thread limit still bound the number of workers and the callback thread together.
+- OFF and host BYPASS release the lane's Audio Unit instance. The host saves parameter and opaque state for reactivation. Switching OFF keeps the current dry-path delay and the other lanes running. Previously used plugins can leave vendor code mapped by Core Audio or a registered factory.
+- Callback and late-block counters use 64-bit storage for continuous operation.
+- Added installed-AU checks for cold OFF/BYPASS lanes, on-demand restore and concurrent rendering during repeated OFF/ON transitions.
+
 ## 0.11.1 — Multicore tuning preview 1 (2026-10-25)
 
 - Repaint lane backgrounds only when their state changes, and repaint meters only when the displayed level or colour changes.

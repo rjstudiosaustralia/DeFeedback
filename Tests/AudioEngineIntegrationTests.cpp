@@ -2,6 +2,7 @@
 #include "../Source/ModeParameters.h"
 #include <iostream>
 #include <numeric>
+#include <thread>
 
 namespace defeedback
 {
@@ -241,7 +242,7 @@ public:
         return failures == 0 ? 0 : 1;
     }
 
-    static int runPassThrough()
+    static int runPassThrough (bool deFeedbackOnly = false)
     {
         AudioEngine engine;
         engine.deviceManager.addAudioDeviceType (std::make_unique<MemoryDeviceType>());
@@ -253,6 +254,7 @@ public:
         dispatch();
         for (auto mode : { PluginMode::deFeedback, PluginMode::clearVoice, PluginMode::voiceIso })
         {
+            if (deFeedbackOnly && mode != PluginMode::deFeedback) continue;
             config.switchPluginMode (mode);
             expect (engine.setPluginMode (mode, config.lanes).isEmpty(), "select mode for OFF/BYPASS test");
             dispatch();
@@ -262,12 +264,12 @@ public:
             engine.setLanePluginMuted (0, true);
             expect (engine.start().isEmpty(), "start pass-through tests");
             dispatch();
-            auto node = engine.laneRuntimes[0].pluginNode;
+            engine.setLaneStrength (0, 0.63f);
             for (int cycle = 0; cycle < 4; ++cycle)
             {
                 engine.setLanePluginEnabled (0, false);
-                expect (node == engine.laneRuntimes[0].pluginNode && node->getProcessor()->isSuspended(),
-                        "OFF suspends original instance without graph reconstruction");
+                expect (engine.laneRuntimes[0].plugin() == nullptr,
+                        "OFF releases the AU instance");
                 auto status = engine.getLaneStatuses()[0];
                 expect (status.isDryFallback && ! status.pluginMuted && status.text == "PLUGIN OFF - dry pass",
                         "OFF reports dry audio even if the plugin's Mute is set");
@@ -278,13 +280,16 @@ public:
                 engine.setEmergencyMuted (false);
                 pump (engine, 40, false, false, false, true);
                 engine.setLanePluginEnabled (0, true);
-                expect (! node->getProcessor()->isSuspended(), "ON resumes original instance");
+                expect (engine.laneRuntimes[0].plugin() != nullptr
+                        && std::abs (engine.getLaneStatuses()[0].strengthNormalized - 0.63f) < 0.01f,
+                        "ON restores the AU and its strength");
                 pump (engine, 20);
             }
             engine.setLanePluginEnabled (0, false);
             engine.stop();
             expect (engine.start().isEmpty(), "restore OFF across graph reconstruction");
             dispatch();
+            expect (engine.laneRuntimes[0].plugin() == nullptr, "saved OFF lane has no AU");
             pump (engine, 100, false, false, false, true);
             engine.stop();
             config.lanes = engine.captureLanesWithPluginState (true);
@@ -293,6 +298,7 @@ public:
             expect (engine.setLanes (config.lanes).isEmpty() && engine.start().isEmpty(), "BYPASS routes dry with plugin Mute retained");
             dispatch();
             pump (engine, 100, false, false, false, true);
+            expect (engine.laneRuntimes[0].plugin() == nullptr, "host BYPASS has no AU");
             expect (! engine.getLaneStatuses()[0].pluginMuted, "BYPASS status does not claim plugin mute silences dry audio");
             engine.setLanePluginEnabled (0, false);
             pump (engine, 40, false, false, false, true);
@@ -302,6 +308,57 @@ public:
             config.lanes = engine.captureLanesWithPluginState (true);
             std::cout << pluginModeName (mode) << ": OFF, BYPASS, retained state, dry meters and master mute passed.\n";
         }
+        // Inactive modes must not even reach AU discovery on a fresh host.
+        AudioEngine isolated;
+        isolated.deviceManager.addAudioDeviceType (std::make_unique<MemoryDeviceType>());
+        config.lanes.clear();
+        config.lanes.add ({ 1, "Active", 0, 1, false, {}, false, {} });
+        config.lanes.add ({ 2, "Off", 1, 0, false, {}, false, {} });
+        config.lanes.add ({ 3, "Dry", 2, 2, true, {}, false, {} });
+        config.lanes.getReference (1).pluginMode = PluginMode::clearVoice;
+        config.lanes.getReference (1).pluginEnabled = false;
+        config.lanes.getReference (2).pluginMode = PluginMode::voiceIso;
+        config.lanes.getReference (2).dry = true;
+        expect (isolated.initialise (config).isEmpty() && isolated.start().isEmpty(), "start sparse mixed rack");
+        dispatch();
+        expect (isolated.plugins.size() == 1 && isolated.plugins.contains (PluginMode::deFeedback),
+                "unselected, OFF and dry vendor plugins are never discovered");
+        expect (isolated.laneRuntimes[0].plugin() != nullptr
+                && isolated.laneRuntimes[1].plugin() == nullptr && isolated.laneRuntimes[2].plugin() == nullptr,
+                "only the active lane owns a plugin");
+        isolated.setLanePluginEnabled (0, false);
+        pump (isolated, 48, false, false, false, true);
+        isolated.setEmergencyMuted (true);
+        auto* device = dynamic_cast<MemoryDevice*> (isolated.deviceManager.getCurrentAudioDevice());
+        if (device == nullptr || device->callback == nullptr) return 1;
+        std::atomic<bool> finish { false }, leakedAudio { false };
+        std::atomic<int> callbacks { 0 };
+        std::thread render ([&]
+        {
+            juce::AudioBuffer<float> input (16, device->blockSize), output (16, device->blockSize);
+            for (int c = 0; c < 16; ++c)
+                juce::FloatVectorOperations::fill (input.getWritePointer (c), 0.1f, device->blockSize);
+            while (! finish.load())
+            {
+                device->callback->audioDeviceIOCallbackWithContext (input.getArrayOfReadPointers(), 16,
+                    output.getArrayOfWritePointers(), 16, device->blockSize, {});
+                if (output.getMagnitude (0, device->blockSize) > 0.0f) leakedAudio.store (true);
+                ++callbacks;
+                juce::Thread::sleep (1);
+            }
+        });
+        for (int n = 0; n < 16; ++n)
+        {
+            isolated.setLanePluginEnabled (0, true);
+            expect (isolated.laneRuntimes[0].plugin() != nullptr, "load AU during callbacks");
+            juce::Thread::sleep (2);
+            isolated.setLanePluginEnabled (0, false);
+            expect (isolated.laneRuntimes[0].plugin() == nullptr, "release AU during callbacks");
+        }
+        finish.store (true);
+        render.join();
+        expect (callbacks.load() > 0 && ! leakedAudio.load(), "master mute holds throughout concurrent AU changes");
+        isolated.stop();
         return failures == 0 ? 0 : 1;
     }
 
@@ -384,7 +441,7 @@ public:
         engine.setEmergencyMuted (false);
         engine.setLanePluginEnabled (0, false);
         pump (engine, 100, false, false, false, true);
-        expect (engine.laneRuntimes[0].pluginNode->getProcessor()->isSuspended(), "VoiceISO off suspends DSP");
+        expect (engine.laneRuntimes[0].plugin() == nullptr, "VoiceISO OFF releases the AU");
         engine.setLanePluginEnabled (0, true);
         engine.stop();
         config.lanes = engine.captureLanesWithPluginState (true);
@@ -476,7 +533,7 @@ public:
         expect (std::abs (status.strengthNormalized - 0.3f) < 0.001f
                 && std::abs (status.dereverbNormalized - 0.6f) < 0.001f
                 && ! status.highCpu && ! status.lowLatency, "documented first-use preset");
-        restoreModeParameters (*engine.laneRuntimes[0].pluginNode->getProcessor(), PluginMode::clearVoice, originalBank[0].modeParameterState);
+        restoreModeParameters (*engine.laneRuntimes[0].plugin(), PluginMode::clearVoice, originalBank[0].modeParameterState);
         expect (std::abs (engine.getLaneStatuses()[0].strengthNormalized - 0.3f) < 0.001f, "wrong-vendor parameter snapshot rejected");
         expect (! engine.getAvailableSampleRates().contains (44100), "unsupported rates hidden");
         expect (engine.setSampleRate (44100).isNotEmpty() && std::abs (engine.getCurrentSampleRate() - 48000) < 0.01,
@@ -503,7 +560,7 @@ public:
         engine.setEmergencyMuted (false);
         engine.setLanePluginEnabled (0, false);
         pump (engine, 100, false, false, false, true);
-        expect (engine.laneRuntimes[0].pluginNode->getProcessor()->isSuspended(), "inactive DSP suspended");
+        expect (engine.laneRuntimes[0].plugin() == nullptr, "inactive AU released");
         engine.setLanePluginEnabled (0, true);
         pump (engine, 100);
         engine.stop();
@@ -688,6 +745,8 @@ int main (int argc, char** argv)
         return defeedback::AudioEngineIntegrationTest::runParallelBenchmark();
     if (argc > 1 && juce::String (argv[1]) == "--mixed")
         return defeedback::AudioEngineIntegrationTest::runMixed();
+    if (argc > 1 && juce::String (argv[1]) == "--pass-through-defeedback")
+        return defeedback::AudioEngineIntegrationTest::runPassThrough (true);
     if (argc > 1 && juce::String (argv[1]) == "--pass-through")
         return defeedback::AudioEngineIntegrationTest::runPassThrough();
     if (argc > 1 && juce::String (argv[1]).startsWith ("--voiceiso"))

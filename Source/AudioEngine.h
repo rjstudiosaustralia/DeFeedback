@@ -2,6 +2,7 @@
 
 #include "AppConfig.h"
 #include "MeterProcessor.h"
+#include "LanePluginSlot.h"
 #include "ParallelRackProcessor.h"
 #include "MeasuredAudioPlayer.h"
 #include "PluginWindow.h"
@@ -82,8 +83,8 @@ public:
     double getCpuUsage() const { return deviceManager.getCpuUsage(); }
     int getXRunCount() const noexcept;
     int getDeviceXRunCount() const noexcept;
-    int getCallbackOverrunCount() const { return player.getOverruns(); }
-    int getMeasuredBlockCount() const { return player.getBlocks(); }
+    juce::int64 getCallbackOverrunCount() const { return player.getOverruns(); }
+    juce::int64 getMeasuredBlockCount() const { return player.getBlocks(); }
     double getPeakCallbackMilliseconds() const { return player.getPeakMilliseconds(); }
     void resetXRunCount();
 
@@ -102,7 +103,9 @@ private:
     friend class AudioEngineIntegrationTest;
     struct LaneRuntime
     {
-        juce::AudioProcessorGraph::Node::Ptr pluginNode;
+        juce::AudioProcessorGraph::Node::Ptr slotNode;
+        LanePluginSlot* slot = nullptr;
+        juce::AudioPluginInstance* plugin() const { return slot != nullptr ? slot->get() : nullptr; }
         MeterProcessor* inputMeter = nullptr;
         MeterProcessor* outputMeter = nullptr;
         juce::AudioProcessorParameter* strengthParameter = nullptr;
@@ -124,7 +127,9 @@ private:
     void closePluginWindows();
     void capturePluginWindowStates();
     void reopenSavedPluginWindows();
-    void bindPluginParameters (LaneRuntime&, PluginMode);
+    std::unique_ptr<juce::AudioPluginInstance> createLanePlugin (LaneRuntime&, const LaneConfig&, double, int);
+    static void bindPluginParameters (LaneRuntime&, juce::AudioProcessor*, PluginMode);
+    static void savePluginState (LaneConfig&, juce::AudioProcessor&);
     void updateSavedPluginStates (bool preserveModeControls = false);
     int getActiveInputSpan() const;
     int getActiveOutputSpan() const;

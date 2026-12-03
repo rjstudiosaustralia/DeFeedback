@@ -36,13 +36,13 @@ public:
     {
         return 1000.0 * juce::Time::highResolutionTicksToSeconds (peakTicks.load (std::memory_order_relaxed));
     }
-    int getOverruns() const { return overruns.load (std::memory_order_relaxed); }
-    int getBlocks() const { return blocks.load (std::memory_order_relaxed); }
+    juce::int64 getOverruns() const { return overruns.load (std::memory_order_relaxed); }
+    juce::int64 getBlocks() const { return blocks.load (std::memory_order_relaxed); }
     void resetMeasurements() { peakTicks.store (0); overruns.store (0); blocks.store (0); }
 
 private:
     double ticksPerSample = 0.0;
     std::atomic<juce::int64> peakTicks { 0 };
-    std::atomic<int> overruns { 0 }, blocks { 0 };
+    std::atomic<juce::int64> overruns { 0 }, blocks { 0 };
 };
 }

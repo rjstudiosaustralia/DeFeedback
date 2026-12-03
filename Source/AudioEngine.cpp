@@ -47,7 +47,6 @@ juce::String AudioEngine::initialise (const AppConfig& config)
     pluginMode = config.pluginMode;
     parallelProcessing = config.parallelProcessing;
     maxProcessingThreads = config.maxProcessingThreads;
-    locatePlugin();
 
     juce::AudioDeviceManager::AudioDeviceSetup preferred;
     preferred.inputDeviceName = config.inputDeviceName;
@@ -128,7 +127,8 @@ juce::String AudioEngine::setLanes (const juce::Array<LaneConfig>& newLanes)
         for (const auto& current : lanes)
             if (lane.id == current.id && lane.pluginMode != current.pluginMode && running)
                 return "Stop the audio engine before changing a lane's plugin.";
-        if (! plugins.contains (lane.pluginMode)) locatePlugin (lane.pluginMode);
+        if (! lane.pluginEnabled || lane.dry) continue;
+        if (! plugins.contains (lane.pluginMode) || ! plugins[lane.pluginMode].available) locatePlugin (lane.pluginMode);
         // A missing new selection must leave the existing rack intact.
         for (const auto& current : lanes)
             if (lane.id == current.id && lane.pluginMode != current.pluginMode
@@ -164,7 +164,6 @@ juce::String AudioEngine::setLanes (const juce::Array<LaneConfig>& newLanes)
     graph.clear();
     laneRuntimes.clear();
     lanes = std::move (updated);
-    locatePlugin();
     running = wasRunning;
     return rebuildGraph();
 }
@@ -411,7 +410,7 @@ juce::Array<LaneStatus> AudioEngine::getLaneStatuses()
         LaneStatus status;
         status.text = pluginEnabled ? runtime.status : "PLUGIN OFF - dry pass";
         status.isDryFallback = runtime.dryFallback || ! pluginEnabled;
-        status.editorAvailable = pluginEnabled && runtime.pluginNode != nullptr;
+        status.editorAvailable = pluginEnabled && runtime.plugin() != nullptr;
         status.strengthAvailable = pluginEnabled && runtime.strengthParameter != nullptr;
         status.pluginMuteAvailable = pluginEnabled && runtime.muteParameter != nullptr;
         status.pluginMuted = pluginEnabled && ! lanes[index].dry && runtime.muteParameter != nullptr && runtime.muteParameter->getValue() >= 0.5f;
@@ -427,8 +426,8 @@ juce::Array<LaneStatus> AudioEngine::getLaneStatuses()
         status.dereverbNormalized = runtime.dereverbParameter != nullptr ? runtime.dereverbParameter->getValue() : 0.0f;
         status.highCpu = runtime.cpuParameter != nullptr && runtime.cpuParameter->getValue() >= 0.5f;
         status.lowLatency = runtime.latencyParameter != nullptr && runtime.latencyParameter->getValue() >= 0.5f;
-        status.pluginLatencySamples = runtime.pluginNode != nullptr
-            ? runtime.pluginNode->getProcessor()->getLatencySamples() : 0;
+        status.pluginLatencySamples = runtime.plugin() != nullptr
+            ? runtime.plugin()->getLatencySamples() : 0;
         if (lanes[index].pluginMode != PluginMode::deFeedback && pluginEnabled && ! runtime.dryFallback
             && runtime.strengthParameter != nullptr && status.strengthNormalized <= 0.0f)
         {
@@ -455,8 +454,9 @@ void AudioEngine::openPluginEditor (int laneIndex)
     if (! juce::isPositiveAndBelow (laneIndex, lanes.size()) || ! lanes[laneIndex].pluginEnabled)
         return;
 
-    auto node = laneRuntimes[static_cast<size_t> (laneIndex)].pluginNode;
-    if (node == nullptr)
+    const auto& runtime = laneRuntimes[static_cast<size_t> (laneIndex)];
+    auto node = runtime.slotNode;
+    if (runtime.plugin() == nullptr)
         return;
 
     for (auto* window : pluginWindows)
@@ -472,7 +472,7 @@ void AudioEngine::openPluginEditor (int laneIndex)
     auto& lane = lanes.getReference (laneIndex);
     lane.editorOpen = true;
     pluginWindows.add (new PluginWindow (
-        node,
+        node, *runtime.plugin(),
         pluginWindows,
         laneIndex + 1,
         lane.id,
@@ -559,53 +559,79 @@ void AudioEngine::setLanePluginEnabled (int laneIndex, bool shouldEnable)
 
     lane.pluginEnabled = shouldEnable;
 
-    if (runtime.pluginNode != nullptr)
+    if (runtime.slot == nullptr || lane.dry)
     {
-        auto* processor = runtime.pluginNode->getProcessor();
-        if (! shouldEnable)
-        {
-            // Change routing and suspension together between whole callbacks.
-            // No state serialization or editor work occurs under this lock.
-            {
-                const juce::ScopedLock callbackLock (graph.getCallbackLock());
-                if (runtime.dryOutput != nullptr)
-                    runtime.dryOutput->store (true, std::memory_order_release);
-                processor->suspendProcessing (true);
-            }
-            juce::MemoryBlock state;
-            processor->getStateInformation (state);
-            lane.pluginStateBase64 = state.toBase64Encoding();
-        }
-        else
-        {
-            // Reset while still suspended and dry; release dry only when the
-            // next complete graph callback can run the resumed processor.
-            processor->reset();
-            const juce::ScopedLock callbackLock (graph.getCallbackLock());
-            processor->suspendProcessing (false);
-            if (runtime.dryOutput != nullptr)
-                runtime.dryOutput->store (false, std::memory_order_release);
-        }
-
-        if (! shouldEnable)
-        {
-            for (int windowIndex = pluginWindows.size(); --windowIndex >= 0;)
-            {
-                auto* window = pluginWindows[windowIndex];
-                if (window->getNode() == runtime.pluginNode)
-                {
-                    lane.editorOpen = true;
-                    lane.editorWindowState = window->captureWindowState();
-                    pluginWindows.remove (windowIndex);
-                }
-            }
-        }
-        else if (lane.editorOpen)
-            openPluginEditor (laneIndex);
+        sendChangeMessage();
+        return;
     }
 
-    else if (runtime.dryOutput != nullptr)
-        runtime.dryOutput->store (! shouldEnable, std::memory_order_release);
+    auto& slot = *runtime.slot;
+    std::unique_ptr<juce::AudioPluginInstance> instance;
+    if (! shouldEnable && slot.get() != nullptr)
+    {
+        for (int i = pluginWindows.size(); --i >= 0;)
+            if (pluginWindows[i]->getNode() == runtime.slotNode)
+            {
+                lane.editorOpen = true;
+                lane.editorWindowState = pluginWindows[i]->captureWindowState();
+                pluginWindows.remove (i);
+            }
+
+        bool wasPrepared;
+        {
+            const juce::ScopedLock lock (deviceManager.getAudioCallbackLock());
+            wasPrepared = slot.isPrepared();
+            runtime.dryOutput->store (true, std::memory_order_release);
+            slot.exchange (instance);
+        }
+        slot.stopObserving (*instance);
+        savePluginState (lane, *instance);
+        bindPluginParameters (runtime, nullptr, lane.pluginMode);
+        if (wasPrepared) instance->releaseResources();
+    }
+    else if (shouldEnable)
+    {
+        locatePlugin();
+        bool prepared;
+        double rate;
+        int size;
+        {
+            const juce::ScopedLock lock (deviceManager.getAudioCallbackLock());
+            prepared = slot.isPrepared();
+            rate = prepared ? slot.getSampleRate() : getCurrentSampleRate();
+            size = prepared ? slot.getBlockSize() : getCurrentBufferSize();
+        }
+        instance = createLanePlugin (runtime, lane, rate, size);
+        if (instance)
+        {
+            if (prepared)
+            {
+                LanePluginSlot::prepareInstance (*instance, rate, size);
+                instance->audioWorkgroupContextChanged (deviceManager.getDeviceAudioWorkgroup());
+            }
+            // A different latency uses the rack's existing mute-and-realign path.
+            slot.observe (*instance);
+            {
+                const juce::ScopedLock lock (deviceManager.getAudioCallbackLock());
+                if (slot.isPrepared() == prepared && (! prepared ||
+                    (juce::approximatelyEqual (slot.getSampleRate(), rate) && slot.getBlockSize() == size)))
+                {
+                    slot.exchange (instance);
+                    runtime.dryOutput->store (false, std::memory_order_release);
+                }
+            }
+            if (instance)
+            {
+                slot.stopObserving (*instance);
+                if (prepared) instance->releaseResources();
+                bindPluginParameters (runtime, nullptr, lane.pluginMode);
+                // The device restarted during AU creation; rebuild at its new format.
+                setEmergencyMuted (true);
+                rebuildGraph();
+            }
+            else if (lane.editorOpen) openPluginEditor (laneIndex);
+        }
+    }
     sendChangeMessage();
 }
 
@@ -634,7 +660,14 @@ void AudioEngine::locatePlugin()
     pluginAvailable = true;
     pluginDiagnostic.clear();
     std::set<PluginMode> selected;
-    for (const auto& lane : lanes) selected.insert (lane.pluginMode);
+    const auto inputs = getActiveInputSpan();
+    const auto outputs = getActiveOutputSpan();
+    for (const auto& lane : lanes)
+        if (lane.pluginEnabled && ! lane.dry
+            && juce::isPositiveAndBelow (lane.inputChannel, inputs)
+            && juce::isPositiveAndBelow (lane.outputChannel, outputs))
+            selected.insert (lane.pluginMode);
+    if (selected.empty()) pluginDiagnostic = "No active plugin lanes.";
     for (const auto mode : selected)
     {
         if (! plugins.contains (mode) || ! plugins[mode].available) locatePlugin (mode);
@@ -711,6 +744,7 @@ juce::String AudioEngine::rebuildGraph()
     const auto outputSpan = getActiveOutputSpan();
     const auto sampleRate = device->getCurrentSampleRate();
     const auto blockSize = device->getCurrentBufferSizeSamples();
+    locatePlugin();
     graph.setPlayConfigDetails (inputSpan, outputSpan, sampleRate, blockSize);
 
     graph.configure (parallelProcessing, deviceManager.getDeviceAudioWorkgroup(), maxProcessingThreads);
@@ -723,7 +757,7 @@ juce::String AudioEngine::rebuildGraph()
     {
         auto& lane = lanes.getReference (laneIndex);
         LaneRuntime runtime;
-        runtime.dryOutput = std::make_shared<std::atomic<bool>> (! lane.pluginEnabled);
+        runtime.dryOutput = std::make_shared<std::atomic<bool>> (! lane.pluginEnabled || lane.dry);
 
         if (! juce::isPositiveAndBelow (lane.inputChannel, inputSpan)
             || ! juce::isPositiveAndBelow (lane.outputChannel, outputSpan))
@@ -774,88 +808,23 @@ juce::String AudioEngine::rebuildGraph()
             continue;
         }
 
-        auto sourceNode = inputMeterNode;
-        auto sourceChannel = 0;
-
-        if (! supportsSampleRate (lane.pluginMode, sampleRate))
+        auto slot = std::make_unique<LanePluginSlot>();
+        runtime.slot = slot.get();
+        if (lane.pluginEnabled && ! lane.dry)
         {
-            runtime.status = "DRY - unsupported sample rate";
-            runtime.dryFallback = true;
-        }
-        else if (plugins[lane.pluginMode].available)
-        {
-            juce::String pluginError;
-            auto instance = pluginFormats.createPluginInstance (plugins[lane.pluginMode].description,
-                                                                 sampleRate,
-                                                                 blockSize,
-                                                                 pluginError);
-
-            if (instance != nullptr && instance->setBusesLayout (monoLayout()))
+            if (auto instance = createLanePlugin (runtime, lane, sampleRate, blockSize))
             {
-                if (lane.pluginStateBase64.isNotEmpty())
-                {
-                    juce::MemoryBlock state;
-                    if (state.fromBase64Encoding (lane.pluginStateBase64))
-                        instance->setStateInformation (state.getData(), static_cast<int> (state.getSize()));
-                }
-
-                if (lane.modeParameterState.isNotEmpty())
-                    restoreModeParameters (*instance, lane.pluginMode, lane.modeParameterState);
-
-                runtime.pluginNode = laneGraph.addNode (std::move (instance));
-                bindPluginParameters (runtime, lane.pluginMode);
-
-                if (lane.pluginMode == PluginMode::clearVoice && lane.pluginStateBase64.isEmpty()
-                    && lane.modeParameterState.isEmpty())
-                {
-                    // Vendor's "Good starting point": LOW CPU, ZERO latency,
-                    // Strength 3, Dereverb 6 (the AU values are normalized).
-                    const auto set = [] (juce::AudioProcessorParameter* parameter, float value)
-                    {
-                        if (parameter != nullptr) parameter->setValueNotifyingHost (value);
-                    };
-                    set (runtime.strengthParameter, 0.3f);
-                    set (runtime.dereverbParameter, 0.6f);
-                    set (runtime.cpuParameter, 0.0f);
-                    set (runtime.latencyParameter, 0.0f);
-                }
-
-                if (runtime.pluginNode != nullptr)
-                    runtime.pluginNode->getProcessor()->suspendProcessing (! lane.pluginEnabled);
-
-                const auto connectedToPlugin = runtime.pluginNode != nullptr
-                                            && laneGraph.addConnection ({ { inputMeterNode->nodeID, 0 },
-                                                                       { runtime.pluginNode->nodeID, 0 } });
-
-                if (lane.dry)
-                {
-                    runtime.status = "BYPASSED - dry pass";
-                    runtime.dryFallback = true;
-                }
-                else if (connectedToPlugin)
-                {
-                    sourceNode = runtime.pluginNode;
-                    runtime.status = "PROCESSED";
-                }
-                else
-                {
-                    runtime.pluginNode = nullptr;
-                    runtime.status = "DRY - graph connection failed";
-                    runtime.dryFallback = true;
-                }
-            }
-            else
-            {
-                runtime.status = "DRY - " + (pluginError.isNotEmpty() ? pluginError : "mono layout rejected");
-                runtime.dryFallback = true;
+                slot->observe (*instance);
+                slot->exchange (instance);
             }
         }
         else
         {
-            runtime.status = lane.dry ? "BYPASSED - dry pass" : "DRY - plugin unavailable";
+            runtime.status = lane.dry ? "BYPASSED - dry pass" : "PLUGIN OFF - dry pass";
             runtime.dryFallback = true;
         }
 
+        runtime.slotNode = laneGraph.addNode (std::move (slot));
         auto outputMeter = std::make_unique<MeterProcessor> (&emergencyMuted,
                                                               true,
                                                               runtime.dryOutput.get());
@@ -863,7 +832,8 @@ juce::String AudioEngine::rebuildGraph()
         auto outputMeterNode = laneGraph.addNode (std::move (outputMeter));
 
         const auto connectedToMeter = outputMeterNode != nullptr
-                                   && laneGraph.addConnection ({ { sourceNode->nodeID, sourceChannel },
+                                   && laneGraph.addConnection ({ { inputMeterNode->nodeID, 0 }, { runtime.slotNode->nodeID, 0 } })
+                                   && laneGraph.addConnection ({ { runtime.slotNode->nodeID, 0 },
                                                               { outputMeterNode->nodeID, 0 } })
                                     && laneGraph.addConnection ({ { inputMeterNode->nodeID, 0 },
                                                               { outputMeterNode->nodeID, 1 } });
@@ -928,12 +898,58 @@ void AudioEngine::reopenSavedPluginWindows()
     }
 }
 
-void AudioEngine::bindPluginParameters (LaneRuntime& runtime, PluginMode mode)
+std::unique_ptr<juce::AudioPluginInstance> AudioEngine::createLanePlugin (
+    LaneRuntime& runtime, const LaneConfig& lane, double rate, int size)
 {
-    if (runtime.pluginNode == nullptr)
-        return;
+    runtime.dryFallback = true;
+    if (! supportsSampleRate (lane.pluginMode, rate))
+    {
+        runtime.status = "DRY - unsupported sample rate";
+        return {};
+    }
+    const auto info = plugins.find (lane.pluginMode);
+    if (info == plugins.end() || ! info->second.available)
+    {
+        runtime.status = "DRY - plugin unavailable";
+        return {};
+    }
+    juce::String error;
+    auto instance = pluginFormats.createPluginInstance (info->second.description, rate, size, error);
+    if (! instance || ! instance->setBusesLayout (monoLayout()))
+    {
+        runtime.status = "DRY - " + (error.isNotEmpty() ? error : "mono layout rejected");
+        return {};
+    }
 
-    for (auto* parameter : runtime.pluginNode->getProcessor()->getParameters())
+    juce::MemoryBlock state;
+    if (lane.pluginStateBase64.isNotEmpty() && state.fromBase64Encoding (lane.pluginStateBase64))
+        instance->setStateInformation (state.getData(), static_cast<int> (state.getSize()));
+    if (lane.modeParameterState.isNotEmpty())
+        restoreModeParameters (*instance, lane.pluginMode, lane.modeParameterState);
+    bindPluginParameters (runtime, instance.get(), lane.pluginMode);
+    if (lane.pluginMode == PluginMode::clearVoice && lane.pluginStateBase64.isEmpty()
+        && lane.modeParameterState.isEmpty())
+    {
+        const auto set = [] (juce::AudioProcessorParameter* p, float value)
+        {
+            if (p != nullptr) p->setValueNotifyingHost (value);
+        };
+        set (runtime.strengthParameter, 0.3f);
+        set (runtime.dereverbParameter, 0.6f);
+        set (runtime.cpuParameter, 0.0f);
+        set (runtime.latencyParameter, 0.0f);
+    }
+    runtime.dryFallback = false;
+    runtime.status = "PROCESSED";
+    return instance;
+}
+
+void AudioEngine::bindPluginParameters (LaneRuntime& runtime, juce::AudioProcessor* processor, PluginMode mode)
+{
+    runtime.strengthParameter = runtime.muteParameter = runtime.bypassParameter = nullptr;
+    runtime.dereverbParameter = runtime.cpuParameter = runtime.latencyParameter = nullptr;
+    if (processor == nullptr) return;
+    for (auto* parameter : processor->getParameters())
     {
         const auto name = parameter->getName (128).trim();
 
@@ -969,15 +985,17 @@ void AudioEngine::updateSavedPluginStates (bool /*preserveModeControls*/)
 
     for (int index = 0; index < count; ++index)
     {
-        const auto node = laneRuntimes[static_cast<size_t> (index)].pluginNode;
-        if (node == nullptr)
-            continue;
-
-        juce::MemoryBlock state;
-        node->getProcessor()->getStateInformation (state);
-        lanes.getReference (index).pluginStateBase64 = state.toBase64Encoding();
-        lanes.getReference (index).modeParameterState = captureModeParameters (*node->getProcessor(), lanes[index].pluginMode);
+        if (auto* plugin = laneRuntimes[static_cast<size_t> (index)].plugin())
+            savePluginState (lanes.getReference (index), *plugin);
     }
+}
+
+void AudioEngine::savePluginState (LaneConfig& lane, juce::AudioProcessor& processor)
+{
+    juce::MemoryBlock state;
+    processor.getStateInformation (state);
+    lane.pluginStateBase64 = state.toBase64Encoding();
+    lane.modeParameterState = captureModeParameters (processor, lane.pluginMode);
 }
 
 int AudioEngine::getActiveInputSpan() const

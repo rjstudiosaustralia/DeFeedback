@@ -12,7 +12,7 @@ class PluginWindow final : public juce::DocumentWindow
 public:
     using ClosedCallback = std::function<void(int, const juce::String&)>;
 
-    PluginWindow (juce::AudioProcessorGraph::Node::Ptr,
+    PluginWindow (juce::AudioProcessorGraph::Node::Ptr, juce::AudioProcessor&,
                   juce::OwnedArray<PluginWindow>& activeWindows,
                   int laneNumber,
                   int laneId,

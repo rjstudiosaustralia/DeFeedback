@@ -50,7 +50,7 @@ Current features:
 - separate plugin editor windows;
 - restored main-window and open plugin-editor layouts;
 - inline De-Feedback Strength and plugin Mute controls;
-- a per-lane plugin on/off control that suspends unused plugin DSP, passes input audio dry, and preserves its route and settings;
+- a per-lane plugin on/off control that unloads the unused plugin instance, passes input audio dry, and preserves its route and settings;
 - separate raw-input and post-gate output meters;
 - control-focused strips with patching moved into Settings;
 - lane state colors: green processing, yellow bypass, red mute/error, gray stopped;
@@ -87,7 +87,7 @@ The rack displays an amber full-width warning whenever dry pass is active becaus
 
 `STOP ENGINE` removes the Core Audio callback: every plugin and meter stops processing, CPU load drops, and outputs are silent. `MUTE ALL OUTPUTS` leaves Core Audio and every plugin running but zeros samples at the final lane gates. Input meters and processing continue while the post-gate output meters fall to zero, allowing a safe CPU/XRun load test before a show.
 
-The per-lane `PLUGIN` switch is an activity and CPU control. Turning it `OFF` suspends the selected plugin instance and passes input audio dry on the same patch. The route, Strength, plugin settings, and editor layout are retained for later re-enabling. This applies to De-Feedback, Clear Voice and VoiceISO. `BYPASS` also passes dry audio; master output mute still silences both paths.
+The per-lane `PLUGIN` switch is an activity and CPU control. Turning it `OFF` unloads the selected plugin instance and passes input audio dry on the same patch. The route, Strength, plugin settings, and editor layout are retained for later re-enabling. This applies to De-Feedback, Clear Voice and VoiceISO. `BYPASS` also passes dry audio; master output mute still silences both paths.
 
 The per-lane `PLUGIN MUTE` checkbox is De-Feedback's own parameter and is saved inside that AU instance. `BYPASS` skips the plugin and passes dry audio. The master output mute intentionally does not alter those plugin checkboxes; instead every active lane turns red and reports `OUTPUT MUTED`, preserving each plugin's state for immediate unmute.
 

@@ -223,7 +223,7 @@ public:
         pluginEnableToggle.setToggleState (config.pluginEnabled, juce::dontSendNotification);
         pluginEnableToggle.setButtonText (config.pluginEnabled ? "ON" : "OFF");
         pluginEnableToggle.setColour (juce::ToggleButton::textColourId, green);
-        pluginEnableToggle.setTooltip ("Suspend this plugin instance and pass input audio dry, retaining its route and settings.");
+        pluginEnableToggle.setTooltip ("Unload this plugin instance and pass input audio dry, retaining its route and settings.");
         pluginEnableToggle.onClick = [this]
         {
             const auto enabled = pluginEnableToggle.getToggleState();
@@ -1030,7 +1030,7 @@ void MainComponent::rebuildLaneRows()
            #endif
             showMessage (enabled
                              ? "Lane plugin enabled."
-                             : "Lane plugin suspended; this lane passes audio dry.",
+                             : "Lane plugin unloaded; this lane passes audio dry.",
                          false);
             updateRuntimeStatus();
             saveConfig();
@@ -1372,7 +1372,7 @@ void MainComponent::updateRuntimeStatus()
     {
         alertLabel.setText (juce::String (inactiveCount)
                                 + (inactiveCount == 1 ? " PLUGIN OFF" : " PLUGINS OFF")
-                                + " | DRY AUDIO PASSING | PLUGIN DSP SUSPENDED",
+                                + " | DRY AUDIO PASSING | PLUGIN UNLOADED",
                             juce::dontSendNotification);
         alertLabel.setColour (juce::Label::backgroundColourId, juce::Colour (0xff27313a));
         alertLabel.setColour (juce::Label::textColourId, juce::Colour (0xffc7d2da));
@@ -2027,7 +2027,7 @@ void MainComponent::handleRemoteCommand (const juce::var& command)
        #endif
         showMessage (enabled
                          ? "Lane plugin enabled remotely."
-                         : "Lane plugin suspended remotely; this lane passes audio dry.",
+                         : "Lane plugin unloaded remotely; this lane passes audio dry.",
                      false);
         updateRuntimeStatus();
         saveConfig();

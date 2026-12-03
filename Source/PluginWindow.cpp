@@ -2,13 +2,13 @@
 
 namespace defeedback
 {
-PluginWindow::PluginWindow (juce::AudioProcessorGraph::Node::Ptr processorNode,
+PluginWindow::PluginWindow (juce::AudioProcessorGraph::Node::Ptr processorNode, juce::AudioProcessor& plugin,
                             juce::OwnedArray<PluginWindow>& activeWindows,
                             int laneNumber,
                             int laneId,
                             const juce::String& savedWindowState,
                             ClosedCallback closedCallback)
-    : DocumentWindow ((processorNode != nullptr ? processorNode->getProcessor()->getName() : "Plugin")
+    : DocumentWindow (plugin.getName()
                           + " - Lane " + juce::String (laneNumber),
                       juce::Colours::black,
                       minimiseButton | closeButton),
@@ -22,7 +22,7 @@ PluginWindow::PluginWindow (juce::AudioProcessorGraph::Node::Ptr processorNode,
 
     if (node != nullptr)
     {
-        if (auto* editor = node->getProcessor()->createEditorAndMakeActive())
+        if (auto* editor = plugin.createEditorAndMakeActive())
         {
             setContentOwned (editor, true);
             setResizable (editor->isResizable(), false);
