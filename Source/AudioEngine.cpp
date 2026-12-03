@@ -86,9 +86,13 @@ juce::String AudioEngine::start()
     if (! supportsSampleRate (lanes, getCurrentSampleRate()))
         return "Clear Voice Live requires 48, 96 or 192 kHz. Select a supported sample rate before starting.";
 
-    auto error = rebuildGraph();
-    if (error.isNotEmpty())
-        return error;
+    // A normal stop detaches rendering. Re-prepare the same AU instances on
+    // start, including their saved controls, workgroup and silent pre-roll.
+    if (! builtFor || builtFor != getDeviceFormat() || graph.needsLatencyRebuild())
+    {
+        if (auto error = rebuildGraph(); error.isNotEmpty())
+            return error;
+    }
 
     player.setProcessor (&graph);
 
@@ -303,6 +307,8 @@ juce::String AudioEngine::setParallelProcessing (bool enabled, int maximumThread
 {
     if (running) return "Stop the engine before changing parallel processing.";
     if (maximumThreads < 0 || maximumThreads > 64) return "Thread limit must be between 0 (automatic) and 64.";
+    if (parallelProcessing != enabled || maxProcessingThreads != maximumThreads || staggerPluginWarmup != staggerWarmup)
+        builtFor.reset();
     parallelProcessing = enabled;
     staggerPluginWarmup = staggerWarmup;
     maxProcessingThreads = maximumThreads;
@@ -604,7 +610,9 @@ void AudioEngine::setLanePluginEnabled (int laneIndex, bool shouldEnable)
             size = prepared ? slot.getBlockSize() : getCurrentBufferSize();
         }
         instance = createLanePlugin (runtime, lane, rate, size);
-        if (instance)
+        if (! instance)
+            builtFor.reset();
+        else
         {
             if (prepared)
             {
@@ -651,7 +659,9 @@ void AudioEngine::changeListenerCallback (juce::ChangeBroadcaster*)
 
 void AudioEngine::handleAsyncUpdate()
 {
-    if (running)
+    // The device manager also broadcasts after an explicit setup change. Its
+    // delayed notification may arrive after that format has already been built.
+    if (running && (! builtFor || builtFor != getDeviceFormat() || graph.needsLatencyRebuild()))
         rebuildGraph();
 
     sendChangeMessage();
@@ -722,8 +732,18 @@ void AudioEngine::locatePlugin (PluginMode mode)
     info.diagnostic += " The AU could not be described by the host; lanes will pass dry.";
 }
 
+std::optional<AudioEngine::DeviceFormat> AudioEngine::getDeviceFormat() const
+{
+    if (auto* device = deviceManager.getCurrentAudioDevice())
+        return DeviceFormat { getCurrentDeviceChoice(), device->getActiveInputChannels(),
+                              device->getActiveOutputChannels(), device->getCurrentSampleRate(),
+                              device->getCurrentBufferSizeSamples(), device->getWorkgroup() };
+    return std::nullopt;
+}
+
 juce::String AudioEngine::rebuildGraph()
 {
+    builtFor.reset();
     const auto wasRunning = running;
     if (wasRunning)
         deviceManager.removeAudioCallback (&player);
@@ -734,25 +754,26 @@ juce::String AudioEngine::rebuildGraph()
     graph.clear();
     laneRuntimes.clear();
 
-    auto* device = deviceManager.getCurrentAudioDevice();
-    if (device == nullptr)
+    const auto format = getDeviceFormat();
+    if (! format)
     {
         if (wasRunning)
             running = false;
         return "No Core Audio device is open.";
     }
 
-    const auto inputSpan = getActiveInputSpan();
-    const auto outputSpan = getActiveOutputSpan();
-    const auto sampleRate = device->getCurrentSampleRate();
-    const auto blockSize = device->getCurrentBufferSizeSamples();
+    const auto inputSpan = juce::jmax (1, format->inputs.getHighestBit() + 1);
+    const auto outputSpan = juce::jmax (1, format->outputs.getHighestBit() + 1);
+    const auto sampleRate = format->rate;
+    const auto blockSize = format->blockSize;
     locatePlugin();
     graph.setPlayConfigDetails (inputSpan, outputSpan, sampleRate, blockSize);
 
-    graph.configure (parallelProcessing, deviceManager.getDeviceAudioWorkgroup(), maxProcessingThreads);
+    graph.configure (parallelProcessing, format->workgroup, maxProcessingThreads);
 
     juce::String firstError;
     int activePluginIndex = 0;
+    bool missingPlugin = false;
     std::set<int> usedInputs;
     std::set<int> usedOutputs;
 
@@ -822,6 +843,7 @@ juce::String AudioEngine::rebuildGraph()
                 slot->observe (*instance);
                 slot->exchange (instance);
             }
+            else missingPlugin = true;
         }
         else
         {
@@ -865,6 +887,9 @@ juce::String AudioEngine::rebuildGraph()
     if (wasRunning)
         deviceManager.addAudioCallback (&player);
 
+    // Preserve the existing retry on a subsequent start for a missing AU.
+    if (firstError.isEmpty() && ! missingPlugin)
+        builtFor = format;
     running = wasRunning;
     reopenSavedPluginWindows();
     sendChangeMessage();

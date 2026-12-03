@@ -170,7 +170,7 @@ int main()
         slot.releaseResources();
     }
 
-    for (int blockSize : { 32, 64, 128, 512 })
+    for (int blockSize : { 16, 32, 64, 128, 512 })
     {
         Probe serial, parallel;
         const auto reference = render (false, blockSize, serial);

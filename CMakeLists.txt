@@ -12,7 +12,7 @@ if(NOT DEFINED CMAKE_OSX_ARCHITECTURES OR CMAKE_OSX_ARCHITECTURES STREQUAL "")
     set(CMAKE_OSX_ARCHITECTURES arm64 CACHE STRING "Apple Silicon only" FORCE)
 endif()
 
-project(DeFeedbackLive VERSION 0.11.3 LANGUAGES C CXX OBJC OBJCXX)
+project(DeFeedbackLive VERSION 0.11.4 LANGUAGES C CXX OBJC OBJCXX)
 
 if(CMAKE_OSX_DEPLOYMENT_TARGET VERSION_LESS DEFEEDBACK_MINIMUM_MACOS_VERSION)
     message(FATAL_ERROR
@@ -43,7 +43,7 @@ add_subdirectory(external/JUCE)
 if(DEFEEDBACK_BUILD_PLUGIN_TESTS)
     juce_add_console_app(DeFeedbackPluginTests PRODUCT_NAME "DeFeedback Plugin Tests")
     target_sources(DeFeedbackPluginTests PRIVATE
-        Tests/AudioEngineIntegrationTests.cpp Source/AudioEngine.cpp Source/AppConfig.cpp
+        Tests/AudioEngineIntegrationTests.cpp Tests/PatchedIoBenchmark.cpp Source/AudioEngine.cpp Source/AppConfig.cpp
         Source/PluginRegistration.mm Source/PluginWindow.cpp Source/MeterProcessor.cpp Source/ParallelRackProcessor.cpp)
     target_compile_definitions(DeFeedbackPluginTests PRIVATE
         JUCE_PLUGINHOST_AU=1 JUCE_PLUGINHOST_VST3=0 JUCE_USE_CURL=0 JUCE_WEB_BROWSER=0

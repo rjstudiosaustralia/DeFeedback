@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.4 — Local multicore preview (2026-12-02)
+
+- The audio callback joins all dispatched workers with a single completion event. If the callback finishes last, it can deliver the block immediately.
+- Ordinary engine starts and duplicate device notifications reuse healthy Audio Units when the device format and processing setup match. The host still releases an AU when its lane goes OFF or into host bypass.
+
 ## 0.11.3 — Local staggered warm-up preview (2026-12-02)
 
 - Added **Multicore + staggered warm-up** to native and browser Settings. Active plugins can process different amounts of silence during setup, spreading recurring work across hardware blocks. This adds no buffering to live audio.

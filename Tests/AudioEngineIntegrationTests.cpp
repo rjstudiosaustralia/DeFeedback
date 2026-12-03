@@ -1,5 +1,6 @@
 #include "../Source/AudioEngine.h"
 #include "../Source/ModeParameters.h"
+#include "MemoryDevice.h"
 #include <iostream>
 #include <numeric>
 #include <thread>
@@ -15,46 +16,6 @@ void expect (bool condition, const juce::String& message)
 }
 void dispatch() { juce::MessageManager::getInstance()->runDispatchLoopUntil (20); }
 
-// Exercises the production AudioDeviceManager -> player -> graph callback with
-// real installed plugins. This device never opens hardware or emits sound.
-class MemoryDevice final : public juce::AudioIODevice
-{
-public:
-    MemoryDevice() : AudioIODevice ("Offline", "Offline") {}
-    juce::StringArray getOutputChannelNames() override
-    {
-        juce::StringArray names;
-        for (int i = 0; i < 16; ++i) names.add (juce::String (i + 1));
-        return names;
-    }
-    juce::StringArray getInputChannelNames() override { return getOutputChannelNames(); }
-    juce::Array<double> getAvailableSampleRates() override { return { 44100, 48000, 88200, 96000, 176400, 192000 }; }
-    juce::Array<int> getAvailableBufferSizes() override { return { 32, 64, 128, 256, 512 }; }
-    int getDefaultBufferSize() override { return 64; }
-    juce::String open (const juce::BigInteger& in, const juce::BigInteger& out, double sr, int bs) override
-    {
-        inputs = in; outputs = out; inputs.setRange (16, 256, false); outputs.setRange (16, 256, false);
-        sampleRate = sr; blockSize = bs; opened = true; return {};
-    }
-    void close() override { stop(); opened = false; }
-    bool isOpen() override { return opened; }
-    void start (juce::AudioIODeviceCallback* c) override { callback = c; if (c) c->audioDeviceAboutToStart (this); }
-    void stop() override { if (callback) callback->audioDeviceStopped(); callback = nullptr; }
-    bool isPlaying() override { return callback != nullptr; }
-    juce::String getLastError() override { return {}; }
-    int getCurrentBufferSizeSamples() override { return blockSize; }
-    double getCurrentSampleRate() override { return sampleRate; }
-    int getCurrentBitDepth() override { return 32; }
-    juce::BigInteger getActiveOutputChannels() const override { return outputs; }
-    juce::BigInteger getActiveInputChannels() const override { return inputs; }
-    int getOutputLatencyInSamples() override { return blockSize; }
-    int getInputLatencyInSamples() override { return blockSize; }
-    juce::AudioIODeviceCallback* callback = nullptr;
-    juce::BigInteger inputs, outputs;
-    double sampleRate = 48000;
-    int blockSize = 64;
-    bool opened = false;
-};
 class MemoryDeviceType final : public juce::AudioIODeviceType
 {
 public:
@@ -71,6 +32,49 @@ public:
 class AudioEngineIntegrationTest
 {
 public:
+    // Exercise identical render work in a fresh process for each leaks --atExit
+    // comparison. No device callback or memory profiler touches the live rack.
+    static int runMemoryTrial (const juce::String& mode)
+    {
+        if (mode != "dry" && mode != "short" && mode != "steady" && mode != "reload") return 2;
+        AudioEngine engine;
+        engine.deviceManager.addAudioDeviceType (std::make_unique<MemoryDeviceType>());
+        AppConfig config;
+        config.inputDeviceName = config.outputDeviceName = "Offline";
+        config.parallelProcessing = config.autoStart = config.launchAtLogin = false;
+        config.bufferSize = 16;
+        config.lanes = { { 1, "Memory trial", 0, 0, false, {}, false, {} } };
+        config.lanes.getReference (0).pluginEnabled = mode != "dry";
+        if (engine.initialise (config).isNotEmpty() || engine.start().isNotEmpty()) return 1;
+        dispatch();
+        auto* device = dynamic_cast<MemoryDevice*> (engine.deviceManager.getCurrentAudioDevice());
+        if (device == nullptr || device->callback == nullptr || device->blockSize != 16
+            || engine.laneRuntimes.size() != 1
+            || (engine.laneRuntimes[0].plugin() != nullptr) != (mode != "dry")) return 1;
+        juce::AudioBuffer<float> input (16, 16), output (16, 16);
+        juce::Random signal (817);
+        for (int channel = 0; channel < 16; ++channel)
+            for (int i = 0; i < 16; ++i)
+                input.setSample (channel, i, 0.1f * (signal.nextFloat() - 0.5f));
+        const auto blocks = mode == "steady" ? 96000 : 1600;
+        for (int block = 0; block < blocks; ++block)
+        {
+            if (mode == "reload" && block % 100 == 0)
+            {
+                engine.setLanePluginEnabled (0, false);
+                if (engine.laneRuntimes[0].plugin() != nullptr) return 1;
+                engine.setLanePluginEnabled (0, true);
+                if (engine.laneRuntimes[0].plugin() == nullptr) return 1;
+            }
+            device->callback->audioDeviceIOCallbackWithContext (input.getArrayOfReadPointers(), 16,
+                output.getArrayOfWritePointers(), 16, 16, {});
+        }
+        engine.stop();
+        dispatch();
+        std::cout << "Completed " << blocks << " blocks in " << mode << " mode." << std::endl;
+        return 0;
+    }
+
     static int runParallelBenchmark()
     {
         class CallbackRunner final : public juce::Thread
@@ -322,8 +326,22 @@ public:
         config.lanes.getReference (1).pluginEnabled = false;
         config.lanes.getReference (2).pluginMode = PluginMode::voiceIso;
         config.lanes.getReference (2).dry = true;
-        expect (isolated.initialise (config).isEmpty() && isolated.start().isEmpty(), "start sparse mixed rack");
-        dispatch();
+        expect (isolated.initialise (config).isEmpty(), "initialise sparse mixed rack");
+        if (isolated.laneRuntimes.size() != 4 || isolated.laneRuntimes[0].plugin() == nullptr) return 1;
+        {
+            auto originalSlot = isolated.laneRuntimes[0].slotNode;
+            auto* originalAu = isolated.laneRuntimes[0].plugin();
+            for (int cycle = 0; cycle < 3; ++cycle)
+            {
+                expect (isolated.start().isEmpty(), "restart sparse mixed rack");
+                isolated.deviceManager.sendChangeMessage();
+                dispatch();
+                expect (originalSlot == isolated.laneRuntimes[0].slotNode
+                        && originalAu == isolated.laneRuntimes[0].plugin(),
+                        "ordinary starts and duplicate device notifications retain the AU instance");
+                if (cycle < 2) isolated.stop();
+            }
+        }
         expect (isolated.plugins.size() == 1 && isolated.plugins.contains (PluginMode::deFeedback),
                 "unselected, OFF and dry vendor plugins are never discovered");
         expect (isolated.laneRuntimes[0].plugin() != nullptr
@@ -366,6 +384,15 @@ public:
         render.join();
         expect (callbacks.load() > 0 && ! leakedAudio.load(), "master mute holds throughout concurrent AU changes");
         expect (retained != nullptr && isolated.laneRuntimes[3].plugin() == retained, "other active AU survives live toggles");
+        {
+            auto oldSlot = isolated.laneRuntimes[3].slotNode;
+            device->blockSize = 64;
+            isolated.deviceManager.sendChangeMessage();
+            dispatch();
+            expect (oldSlot != isolated.laneRuntimes[3].slotNode
+                    && isolated.laneRuntimes[3].slot->getBlockSize() == 64,
+                    "actual device format change rebuilds the rack");
+        }
         isolated.stop();
         return failures == 0 ? 0 : 1;
     }
@@ -749,6 +776,10 @@ int main (int argc, char** argv)
         return juce::JUCEApplicationBase::main (argc, const_cast<const char**> (argv));
     }
     juce::ScopedJuceInitialiser_GUI initialiser;
+    if (argc == 3 && juce::String (argv[1]) == "--memory-trial")
+        return defeedback::AudioEngineIntegrationTest::runMemoryTrial (argv[2]);
+    if (argc > 1 && juce::String (argv[1]) == "--patched-io-benchmark")
+        return defeedback::benchmarkPatchedChannels();
     if (argc > 1 && juce::String (argv[1]) == "--parallel-benchmark")
         return defeedback::AudioEngineIntegrationTest::runParallelBenchmark();
     if (argc > 1 && juce::String (argv[1]) == "--mixed")

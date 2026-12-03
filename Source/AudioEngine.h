@@ -8,6 +8,7 @@
 #include "PluginWindow.h"
 
 #include <juce_audio_utils/juce_audio_utils.h>
+#include <optional>
 
 namespace defeedback
 {
@@ -123,6 +124,22 @@ private:
     void handleAsyncUpdate() override;
     void locatePlugin();
     void locatePlugin (PluginMode);
+    struct DeviceFormat
+    {
+        DeviceChoice device;
+        juce::BigInteger inputs, outputs;
+        double rate = 0.0;
+        int blockSize = 0;
+        juce::AudioWorkgroup workgroup;
+        bool operator== (const DeviceFormat& other) const
+        {
+            return device == other.device && inputs == other.inputs && outputs == other.outputs
+                && juce::approximatelyEqual (rate, other.rate) && blockSize == other.blockSize
+                && workgroup == other.workgroup;
+        }
+    };
+    std::optional<DeviceFormat> getDeviceFormat() const;
+    std::optional<DeviceFormat> builtFor;
     juce::String rebuildGraph();
     void closePluginWindows();
     void capturePluginWindowStates();
