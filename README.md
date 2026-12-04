@@ -10,20 +10,20 @@ It is deliberately not a general-purpose DAW. The operator selects one Core Audi
 > [!CAUTION]
 > This is an engineering preview, not a show-qualified safety system. Use it entirely at your own risk. Live feedback and routing mistakes can produce sudden high sound levels, hearing damage, or equipment damage. Begin every test with the master outputs muted and validate the complete interface, console, network, and loudspeaker signal path before passing live audio. See the [full disclaimer](DISCLAIMER.md).
 
-In the local 0.11.3 multicore preview, **Settings → Plugin processing → Multicore + staggered warm-up** can reduce callback peaks when several plugins do expensive work at the same time. It starts each active instance with a different number of silent blocks. All live lanes still process the same input time slice and keep their existing delay compensation. Applying the setting stops and mutes audio. The option defaults off. [WING measurements](docs/benchmarks/2026-12-02-m6-wing.json)
-
 ## Download
 
-### [Download DeFeedback Live 0.10.0 for Apple Silicon →](https://github.com/rjstudiosaustralia/DeFeedback/releases/download/v0.10.0/DeFeedback-Live-0.10.0-adhoc-arm64.zip)
+### [Download DeFeedback Live Multicore 0.11.6 for Apple Silicon](https://github.com/rjstudiosaustralia/DeFeedback/releases/download/v0.11.6-preview.1/DeFeedback-Live-Multicore-0.11.6-adhoc-arm64.zip)
 
-### [Download the Bitfocus Companion module →](https://github.com/rjstudiosaustralia/DeFeedback/releases/download/v0.10.0/rjstudiosaustralia-defeedback-live-0.4.0.tgz)
+Requires macOS 13 Ventura or later.
 
-Or visit the [Latest release page](https://github.com/rjstudiosaustralia/DeFeedback/releases/latest) for release notes and the SHA-256 checksum.
+- [Download the Bitfocus Companion module 0.4.1](https://github.com/rjstudiosaustralia/DeFeedback/releases/download/v0.11.6-preview.1/rjstudiosaustralia-defeedback-live-0.4.1.tgz)
+- [Latest release notes and SHA-256 checksums](https://github.com/rjstudiosaustralia/DeFeedback/releases/latest)
+- [Previous DeFeedback Live 0.10.0 release](https://github.com/rjstudiosaustralia/DeFeedback/releases/tag/v0.10.0)
 
-1. Download and unzip `DeFeedback-Live-0.10.0-adhoc-arm64.zip`.
-2. Move `DeFeedback Live.app` to the Applications folder.
+1. Unzip the Mac app download.
+2. Move `DeFeedback Live Multicore.app` to the Applications folder.
 3. Install and activate the Audio Units you plan to use separately.
-4. Open DeFeedback Live and begin with `MUTE ALL OUTPUTS` engaged.
+4. Open DeFeedback Live Multicore and begin with `MUTE ALL OUTPUTS` engaged.
 
 The current preview is ad-hoc signed but not Apple-notarized. If macOS blocks the first launch, try opening the app once, then go to **System Settings → Privacy & Security** and use **Open Anyway** only if you downloaded it from this official release. See [Apple's safety guidance](https://support.apple.com/en-au/102445).
 
@@ -35,7 +35,9 @@ Version `0.10.0` lets each lane use De-Feedback, Clear Voice Live or VoiceISO, w
 
 See [Plugin modes and patching](docs/PLUGIN_MODES.md) for plugin requirements, controls, persistence and validation.
 
-Development version `0.11.1` adds multicore lane processing, a selectable thread limit, serial comparison mode, and peak/late-callback diagnostics. The separate **DeFeedback Live Multicore** preview uses its own settings and starts with audio stopped. See [Multicore preview](docs/MULTICORE.md) for builds, scheduling details, and measurements; the stable download above remains `0.10.0`.
+DeFeedback Live Multicore 0.11.6 includes multicore lane processing, a selectable thread limit, serial comparison mode, and peak/late-callback diagnostics. It uses its own settings and starts with audio stopped on first launch. [Multicore setup and measurements](docs/MULTICORE.md)
+
+**Settings → Plugin processing → Multicore + staggered warm-up** can reduce callback peaks when several plugins do expensive work at the same time. It starts each active instance with a different number of silent blocks. All live lanes still process the same input time slice and keep their existing delay compensation. Applying the setting stops and mutes audio. The option defaults off. [WING measurements](docs/benchmarks/2026-12-02-m6-wing.json)
 
 Current features:
 
