@@ -12,11 +12,11 @@ It is deliberately not a general-purpose DAW. The operator selects one Core Audi
 
 ## Download
 
-### [Download DeFeedback Live Multicore 0.11.6 for Apple Silicon](https://github.com/rjstudiosaustralia/DeFeedback/releases/download/v0.11.6-preview.1/DeFeedback-Live-Multicore-0.11.6-adhoc-arm64.zip)
+### [Download DeFeedback Live Multicore 0.11.6 for Apple Silicon](https://github.com/rjstudiosaustralia/DeFeedback/releases/download/v0.11.6/DeFeedback-Live-Multicore-0.11.6-adhoc-arm64.zip)
 
 Requires macOS 13 Ventura or later.
 
-- [Download the Bitfocus Companion module 0.4.1](https://github.com/rjstudiosaustralia/DeFeedback/releases/download/v0.11.6-preview.1/rjstudiosaustralia-defeedback-live-0.4.1.tgz)
+- [Download the Bitfocus Companion module 0.4.1](https://github.com/rjstudiosaustralia/DeFeedback/releases/download/v0.11.6/rjstudiosaustralia-defeedback-live-0.4.1.tgz)
 - [Latest release notes and SHA-256 checksums](https://github.com/rjstudiosaustralia/DeFeedback/releases/latest)
 - [Previous DeFeedback Live 0.10.0 release](https://github.com/rjstudiosaustralia/DeFeedback/releases/tag/v0.10.0)
 
