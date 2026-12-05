@@ -1,6 +1,10 @@
 #include "../Source/AppConfig.h"
 #include "../Source/MeterProcessor.h"
 
+#if DEFEEDBACK_STEREO_PREVIEW
+ #include "../Source/SettingsPanel.h"
+#endif
+
 #include <iostream>
 
 namespace
@@ -15,11 +19,62 @@ void expect (bool condition, const char* message)
         std::cerr << "FAIL: " << message << '\n';
     }
 }
+
+#if DEFEEDBACK_STEREO_PREVIEW
+void testPerLanePatching()
+{
+    juce::ScopedJuceInitialiser_GUI gui;
+    defeedback::AppConfig config;
+    config.lanes.clear();
+    config.lanes.add ({ 1, "Music", 0, 0, false, {}, false, {} });
+    config.lanes.add ({ 2, "Mic", 1, 1, false, {}, false, {} });
+    const juce::StringArray channels { "One", "Two", "Three", "Four" };
+    int applied = 0;
+    defeedback::SettingsPanel panel (config, channels, channels, [&] (const auto& draft)
+    {
+        ++applied;
+        expect (draft.lanes[0].stereo && draft.lanes[0].inputChannel == 2 && draft.lanes[0].outputChannel == 2,
+                "native patch editor applies stereo inputs and outputs to the chosen lane");
+        expect (draft.lanes[1] == config.lanes[1], "other lane retains its mono patch and plugin state");
+        return juce::String {};
+    });
+    juce::ComboBox *format = nullptr, *input = nullptr, *output = nullptr;
+    juce::TextButton* apply = nullptr;
+    const auto findControls = [&] (auto& self, juce::Component& component) -> void
+    {
+        if (auto* combo = dynamic_cast<juce::ComboBox*> (&component))
+        {
+            if (combo->getTitle() == "Music channel format") format = combo;
+            if (combo->getTitle() == "Music input patch") input = combo;
+            if (combo->getTitle() == "Music output patch") output = combo;
+        }
+        if (auto* button = dynamic_cast<juce::TextButton*> (&component))
+            if (button->getButtonText() == "APPLY SETTINGS") apply = button;
+        for (auto* child : component.getChildren()) self (self, *child);
+    };
+    findControls (findControls, panel);
+    expect (format && input && output && apply, "native patch editor exposes per-lane controls");
+    if (! format || ! input || ! output || ! apply) return;
+    format->setSelectedId (2, juce::sendNotificationSync);
+    expect (input->getNumItems() == 3 && input->getItemText (2).startsWith ("3 + 4"),
+            "stereo selectors list complete adjacent pairs");
+    apply->onClick();
+    expect (applied == 0, "editor refuses a pair overlapping the other mono lane");
+    input->setSelectedId (3);
+    output->setSelectedId (3);
+    apply->onClick();
+    expect (applied == 1, "valid mixed-format rack is applied");
+}
+#endif
+
 }
 
 int main()
 {
     using namespace defeedback;
+   #if DEFEEDBACK_STEREO_PREVIEW
+    testPerLanePatching();
+   #endif
 
     AppConfig original;
     original.inputDeviceName = "RME Digiface Dante";
@@ -38,6 +93,7 @@ int main()
     original.lanes.add ({ 1, "Lead", 7, 11, false, "YWJj", true, "420 560 80 90" });
     original.lanes.add ({ 2, "MC", 3, 5, true, {}, false, {}, false });
 
+    original.lanes.getReference (0).stereo = true;
     auto restored = AppConfig::fromXml (*original.toXml());
     expect (restored.inputDeviceName == original.inputDeviceName, "input device round-trip");
     expect (restored.outputDeviceName == original.outputDeviceName, "output device round-trip");
@@ -169,6 +225,21 @@ int main()
     exclusiveRoutes.getReference (1).outputChannel = 0;
     expect (validateExclusiveRoutes (exclusiveRoutes).startsWith ("Output"), "duplicate output is rejected");
 
+    expect (! AppConfig::fromXml (legacy).lanes[0].stereo, "legacy lanes remain mono");
+    auto& pair = exclusiveRoutes.getReference (0);
+    auto& mono = exclusiveRoutes.getReference (1);
+    pair.stereo = true;
+    mono.inputChannel = 1;
+    mono.outputChannel = 2;
+    expect (validateExclusiveRoutes (exclusiveRoutes).startsWith ("Input"), "right input is reserved");
+    mono.inputChannel = 2;
+    mono.outputChannel = 1;
+    expect (validateExclusiveRoutes (exclusiveRoutes).startsWith ("Output"), "right output is reserved");
+    mono.outputChannel = 2;
+    expect (validateExclusiveRoutes (exclusiveRoutes).isEmpty(), "adjacent stereo and mono patches are valid");
+    expect (pair.fitsDevice (2, 2) && ! pair.fitsDevice (1, 2) && ! pair.fitsDevice (2, 1),
+            "both halves of a stereo pair must fit the device");
+
     std::atomic<bool> dryPass { false }, masterMuted { false };
     MeterProcessor laneOutputGate (&masterMuted, true, &dryPass);
     juce::AudioBuffer<float> samples (2, 32);
@@ -196,6 +267,15 @@ int main()
     expect (samples.getMagnitude (0, 0, samples.getNumSamples()) == 0.0f,
             "master mute overrides OFF dry pass");
     expect (laneOutputGate.consumePeak() == 0.0f, "master-muted output meter reports silence");
+    MeterProcessor stereoMeter (&masterMuted, true, &dryPass, 2);
+    juce::AudioBuffer<float> stereoSamples (4, 16);
+    masterMuted.store (false);
+    stereoSamples.clear();
+    stereoSamples.setSample (2, 0, 0.125f);
+    stereoSamples.setSample (3, 0, -0.75f);
+    stereoMeter.processBlock (stereoSamples, midi);
+    expect (juce::exactlyEqual (stereoMeter.consumePeak (0), 0.125f)
+            && juce::exactlyEqual (stereoMeter.consumePeak (1), 0.75f), "independent L/R metering on dry stereo");
     juce::AudioBuffer<double> doubles (2, 16);
     masterMuted.store (false);
     for (int i = 0; i < 16; ++i) { doubles.setSample (0, i, 0.25); doubles.setSample (1, i, 0.75); }

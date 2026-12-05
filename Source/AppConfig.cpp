@@ -1,4 +1,5 @@
 #include "AppConfig.h"
+#include <set>
 
 namespace defeedback
 {
@@ -65,6 +66,7 @@ void writeLanes (juce::XmlElement& parent, const juce::Array<LaneConfig>& lanes)
         child->setAttribute ("name", lane.name);
         child->setAttribute ("input", lane.inputChannel);
         child->setAttribute ("output", lane.outputChannel);
+        if (lane.stereo) child->setAttribute ("stereo", true);
         child->setAttribute ("pluginMode", pluginModeId (lane.pluginMode));
         writeState (*child, lane.capturePluginState());
         for (const auto& [mode, state] : lane.inactivePluginStates)
@@ -87,6 +89,7 @@ juce::Array<LaneConfig> readLanes (const juce::XmlElement& parent, PluginMode de
         lane.name = child->getStringAttribute ("name", "Vocal " + juce::String (lane.id));
         lane.inputChannel = juce::jmax (0, child->getIntAttribute ("input"));
         lane.outputChannel = juce::jmax (0, child->getIntAttribute ("output"));
+        lane.stereo = child->getBoolAttribute ("stereo", false);
         lane.pluginMode = readMode (child->getStringAttribute ("pluginMode", pluginModeId (defaultMode)));
         applyState (lane, readState (*child));
         for (auto* saved : child->getChildIterator())
@@ -99,6 +102,19 @@ juce::Array<LaneConfig> readLanes (const juce::XmlElement& parent, PluginMode de
     }
     return lanes;
 }
+}
+
+bool LaneConfig::usesChannel (int channel, bool input) const noexcept
+{
+    const auto first = input ? inputChannel : outputChannel;
+    return first >= 0 && channel >= first && channel - first < channelCount();
+}
+
+bool LaneConfig::fitsDevice (int inputs, int outputs) const noexcept
+{
+    return inputChannel >= 0 && outputChannel >= 0
+        && inputs >= channelCount() && inputChannel <= inputs - channelCount()
+        && outputs >= channelCount() && outputChannel <= outputs - channelCount();
 }
 
 LanePluginState LaneConfig::capturePluginState() const
@@ -249,17 +265,18 @@ AppConfig AppConfig::fromXml (const juce::XmlElement& root)
 
 juce::String validateExclusiveRoutes (const juce::Array<LaneConfig>& lanes)
 {
-    for (int first = 0; first < lanes.size(); ++first)
+    std::set<int> inputs, outputs;
+    for (const auto& lane : lanes)
     {
-        for (int second = first + 1; second < lanes.size(); ++second)
+        if (! lane.fitsDevice (std::numeric_limits<int>::max(), std::numeric_limits<int>::max()))
+            return "Invalid lane channel range.";
+        for (int side = 0; side < lane.channelCount(); ++side)
         {
-            if (lanes[first].inputChannel == lanes[second].inputChannel)
-                return "Input channel " + juce::String (lanes[first].inputChannel + 1)
-                     + " is already assigned to another lane.";
-
-            if (lanes[first].outputChannel == lanes[second].outputChannel)
-                return "Output channel " + juce::String (lanes[first].outputChannel + 1)
-                     + " is already assigned to another lane.";
+            const auto input = lane.inputChannel + side, output = lane.outputChannel + side;
+            if (! inputs.insert (input).second)
+                return "Input channel " + juce::String (input + 1) + " is already assigned to another lane.";
+            if (! outputs.insert (output).second)
+                return "Output channel " + juce::String (output + 1) + " is already assigned to another lane.";
         }
     }
 

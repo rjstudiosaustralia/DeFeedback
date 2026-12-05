@@ -29,6 +29,22 @@ The current preview is ad-hoc signed but not Apple-notarized. If macOS blocks th
 
 Binary compatibility: Apple Silicon and macOS 13 Ventura or newer. Intel Macs are not supported. macOS 13–15 remain build-compatible but should be hardware-qualified with the exact De-Feedback version and audio-interface driver before live use.
 
+## Stereo edition
+
+**DeFeedback Live Stereo** builds from the multicore host and keeps a separate app identity and settings folder. Audio auto-start, launch at login and the remote default to off. The optional remote uses port 8768.
+
+In **Settings → Plugins & Patching**, choose **Mono** or **Stereo** on each lane. A stereo lane uses two consecutive inputs and two consecutive outputs. For example, leave a mic on input/output 1 and patch a stereo source from inputs 3 + 4 to outputs 5 + 6. Apply the settings, confirm the routes, then start the engine and unmute. The upper meter is left and the lower meter is right.
+
+A stereo lane uses one native stereo Audio Unit with shared controls. De-Feedback and Clear Voice Live accept stereo on the tested Mac. Its VoiceISO version is mono-only. If the selected AU rejects stereo, the lane reports **DRY - stereo layout rejected** and passes both sides dry.
+
+```sh
+cmake -S . -B build-stereo -DCMAKE_BUILD_TYPE=Release -DDEFEEDBACK_STEREO_PREVIEW=ON -DDEFEEDBACK_BUILD_PLUGIN_TESTS=ON
+cmake --build build-stereo --parallel 4
+ctest --test-dir build-stereo --output-on-failure
+build-stereo/DeFeedbackPluginTests_artefacts/Release/DeFeedbackPluginTests --stereo
+./scripts/package-adhoc.sh Release build-stereo "DeFeedback Live Stereo"
+```
+
 ## Current status
 
 Version `0.10.0` lets each lane use De-Feedback, Clear Voice Live or VoiceISO, with controls that follow the selected plugin and an Apply to all lanes shortcut. The Mac and its screen stay awake while the app is open.

@@ -46,13 +46,7 @@ class Application final : public juce::JUCEApplication
 public:
     const juce::String getApplicationName() override
     {
-       #if DEFEEDBACK_UI_PREVIEW
-        return "DeFeedback Live QA";
-       #elif DEFEEDBACK_MULTICORE_PREVIEW
-        return "DeFeedback Live Multicore";
-       #else
-        return "DeFeedback Live";
-       #endif
+        return JUCE_APPLICATION_NAME_STRING;
     }
     const juce::String getApplicationVersion() override { return JUCE_APPLICATION_VERSION_STRING; }
     bool moreThanOneInstanceAllowed() override { return false; }

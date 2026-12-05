@@ -43,6 +43,7 @@ public:
         info.setFont (juce::FontOptions (13.0f));
         header.setText ("LANE", juce::dontSendNotification);
         pluginHeader.setText ("PLUGIN", juce::dontSendNotification);
+        formatHeader.setText ("FORMAT", juce::dontSendNotification);
         inputHeader.setText ("INPUT PATCH", juce::dontSendNotification);
         outputHeader.setText ("OUTPUT PATCH", juce::dontSendNotification);
         viewport.setViewedComponent (&patches, false);
@@ -64,6 +65,7 @@ public:
                  &processingLabel, &processingMode, &threadLimit, &modeLabel, &allPlugins, &applyAllButton, &info, &header, &pluginHeader, &inputHeader,
                  &outputHeader, &viewport, &applyButton, &cancelButton, &error })
             addAndMakeVisible (component);
+        if (DEFEEDBACK_STEREO_PREVIEW) addAndMakeVisible (formatHeader);
         rebuildPatches();
         setSize (900, 640);
     }
@@ -94,6 +96,7 @@ public:
         auto headers = area.removeFromTop (26);
         header.setBounds (headers.removeFromLeft (160));
         pluginHeader.setBounds (headers.removeFromLeft (210));
+        if (DEFEEDBACK_STEREO_PREVIEW) formatHeader.setBounds (headers.removeFromLeft (92));
         inputHeader.setBounds (headers.removeFromLeft ((headers.getWidth() - 10) / 2));
         headers.removeFromLeft (10);
         outputHeader.setBounds (headers);
@@ -105,6 +108,7 @@ public:
             rows[i]->label.setBounds (row.removeFromLeft (160));
             rows[i]->plugin.setBounds (row.removeFromLeft (200));
             row.removeFromLeft (10);
+            if (DEFEEDBACK_STEREO_PREVIEW) rows[i]->format.setBounds (row.removeFromLeft (92).reduced (0, 1));
             rows[i]->input.setBounds (row.removeFromLeft ((row.getWidth() - 10) / 2));
             row.removeFromLeft (10);
             rows[i]->output.setBounds (row);
@@ -112,7 +116,7 @@ public:
     }
 
 private:
-    struct PatchRow { juce::Label label; juce::ComboBox plugin, input, output; };
+    struct PatchRow { juce::Label label; juce::ComboBox plugin, format, input, output; };
 
     static void populatePlugins (juce::ComboBox& combo)
     {
@@ -132,21 +136,36 @@ private:
         for (int i = 0; i < rows.size(); ++i)
         {
             draft.lanes.getReference (i).selectPlugin (static_cast<PluginMode> (rows[i]->plugin.getSelectedId() - 1));
+            draft.lanes.getReference (i).stereo = rows[i]->format.getSelectedId() == 2;
             draft.lanes.getReference (i).inputChannel = rows[i]->input.getSelectedId() - 1;
             draft.lanes.getReference (i).outputChannel = rows[i]->output.getSelectedId() - 1;
         }
     }
 
+    static void populateRoutes (juce::ComboBox& combo, const juce::StringArray& names, int selected, bool stereo)
+    {
+        combo.clear (juce::dontSendNotification);
+        const int count = juce::jmax (0, names.size() - (stereo ? 1 : 0));
+        for (int ch = 0; ch < count; ++ch)
+        {
+            auto label = juce::String (ch + 1);
+            if (stereo) label += " + " + juce::String (ch + 2);
+            label += " - " + names[ch];
+            if (stereo) label += " / " + names[ch + 1];
+            combo.addItem (label, ch + 1);
+        }
+        if (selected >= count && selected < std::numeric_limits<int>::max())
+        {
+            combo.addItem (juce::String (selected + 1) + " - Unavailable", selected + 1);
+            combo.setItemEnabled (selected + 1, false);
+        }
+        if (selected < std::numeric_limits<int>::max())
+            combo.setSelectedId (selected + 1, juce::dontSendNotification);
+    }
+
     void rebuildPatches()
     {
         rows.clear();
-        const auto populate = [] (juce::ComboBox& combo, const juce::StringArray& names, int selected)
-        {
-            for (int channel = 0; channel < juce::jmax (names.size(), selected + 1); ++channel)
-                combo.addItem (juce::String (channel + 1) + " - "
-                    + (channel < names.size() ? names[channel] : "Unavailable"), channel + 1);
-            combo.setSelectedId (selected + 1, juce::dontSendNotification);
-        };
         for (const auto& lane : draft.lanes)
         {
             auto* row = rows.add (new PatchRow());
@@ -155,8 +174,21 @@ private:
             row->plugin.setSelectedId (static_cast<int> (lane.pluginMode) + 1, juce::dontSendNotification);
             row->plugin.setTitle (lane.name + " plugin");
             patches.addAndMakeVisible (row->plugin);
-            populate (row->input, inputNames, lane.inputChannel);
-            populate (row->output, outputNames, lane.outputChannel);
+            row->format.addItem ("Mono", 1);
+            row->format.addItem ("Stereo", 2);
+            row->format.setSelectedId (lane.channelCount(), juce::dontSendNotification);
+            row->format.setTitle (lane.name + " channel format");
+            if (DEFEEDBACK_STEREO_PREVIEW) patches.addAndMakeVisible (row->format);
+            row->input.setTitle (lane.name + " input patch");
+            row->output.setTitle (lane.name + " output patch");
+            populateRoutes (row->input, inputNames, lane.inputChannel, lane.stereo);
+            populateRoutes (row->output, outputNames, lane.outputChannel, lane.stereo);
+            row->format.onChange = [this, row]
+            {
+                const bool stereo = row->format.getSelectedId() == 2;
+                populateRoutes (row->input, inputNames, row->input.getSelectedId() - 1, stereo);
+                populateRoutes (row->output, outputNames, row->output.getSelectedId() - 1, stereo);
+            };
             patches.addAndMakeVisible (row->label);
             patches.addAndMakeVisible (row->input);
             patches.addAndMakeVisible (row->output);
@@ -172,7 +204,7 @@ private:
     Apply onApply;
     juce::Label processingLabel;
     juce::ComboBox processingMode, threadLimit;
-    juce::Label modeLabel, info, header, pluginHeader, inputHeader, outputHeader, error;
+    juce::Label modeLabel, info, header, pluginHeader, formatHeader, inputHeader, outputHeader, error;
     juce::ComboBox allPlugins;
     juce::TextButton applyAllButton { "APPLY TO ALL LANES" };
     juce::Viewport viewport;

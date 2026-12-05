@@ -93,10 +93,10 @@ struct ParallelRackProcessor::Lane : private juce::AudioProcessorListener
     }
 
     std::unique_ptr<juce::AudioProcessorGraph> graph;
-    int input = 0, output = 0, graphLatency = 0, delayPosition = 0;
+    int input = 0, output = 0, channels = 1, graphLatency = 0, delayPosition = 0;
     juce::AudioBuffer<float> buffer;
     juce::MidiBuffer midi;
-    std::vector<float> alignmentDelay;
+    juce::AudioBuffer<float> alignmentDelay;
 
 private:
     void audioProcessorParameterChanged (juce::AudioProcessor*, int, float) override {}
@@ -194,11 +194,13 @@ void ParallelRackProcessor::clear()
     setLatencySamples (0);
 }
 
-void ParallelRackProcessor::addLane (std::unique_ptr<juce::AudioProcessorGraph> graph, int input, int output)
+void ParallelRackProcessor::addLane (std::unique_ptr<juce::AudioProcessorGraph> graph, int input, int output, int channels)
 {
     jassert (preparedBlockSize == 0);
     auto lane = std::make_unique<Lane> (latencyInvalidated);
     lane->graph = std::move (graph);
+    jassert (channels == 1 || channels == 2);
+    lane->channels = channels;
     lane->input = input;
     lane->output = output;
     laneGraphs.push_back (std::move (lane));
@@ -231,10 +233,10 @@ void ParallelRackProcessor::prepareToPlay (double sampleRate, int blockSize)
     auto longestLatency = 0;
     for (auto& lane : laneGraphs)
     {
-        lane->buffer.setSize (1, blockSize);
+        lane->buffer.setSize (lane->channels, blockSize);
         lane->buffer.clear();
         lane->midi.ensureSize (2048);
-        lane->graph->setPlayConfigDetails (1, 1, sampleRate, blockSize);
+        lane->graph->setPlayConfigDetails (lane->channels, lane->channels, sampleRate, blockSize);
         lane->graph->prepareToPlay (sampleRate, blockSize);
         lane->graphLatency = juce::jmax (0, lane->graph->getLatencySamples());
         longestLatency = juce::jmax (longestLatency, lane->graphLatency);
@@ -242,7 +244,8 @@ void ParallelRackProcessor::prepareToPlay (double sampleRate, int blockSize)
     }
     for (auto& lane : laneGraphs)
     {
-        lane->alignmentDelay.assign (static_cast<size_t> (longestLatency - lane->graphLatency), 0.0f);
+        lane->alignmentDelay.setSize (lane->channels, longestLatency - lane->graphLatency);
+        lane->alignmentDelay.clear();
         lane->delayPosition = 0;
     }
     setLatencySamples (longestLatency);
@@ -292,20 +295,28 @@ void ParallelRackProcessor::runAvailableLanes()
 
 void ParallelRackProcessor::processLane (Lane& lane)
 {
-    auto* data = lane.buffer.getWritePointer (0);
-    juce::AudioBuffer<float> block (&data, 1, cycleSamples);
+    juce::AudioBuffer<float> block (lane.buffer.getArrayOfWritePointers(), lane.channels, cycleSamples);
     lane.midi.clear();
     lane.graph->setPlayHead (&blockPlayHead);
     lane.graph->processBlock (block, lane.midi);
     lane.graph->setPlayHead (nullptr);
     if (lane.graph->getLatencySamples() != lane.graphLatency)
         latencyInvalidated.store (true, std::memory_order_release);
-    if (! lane.alignmentDelay.empty())
+    const auto delay = lane.alignmentDelay.getNumSamples();
+    if (delay == 0) return;
+    int end = lane.delayPosition;
+    for (int channel = 0; channel < lane.channels; ++channel)
+    {
+        auto* data = block.getWritePointer (channel);
+        auto* history = lane.alignmentDelay.getWritePointer (channel);
+        end = lane.delayPosition;
         for (int i = 0; i < cycleSamples; ++i)
         {
-            std::swap (data[i], lane.alignmentDelay[static_cast<size_t> (lane.delayPosition)]);
-            if (++lane.delayPosition == static_cast<int> (lane.alignmentDelay.size())) lane.delayPosition = 0;
+            std::swap (data[i], history[end]);
+            if (++end == delay) end = 0;
         }
+    }
+    lane.delayPosition = end;
 }
 
 void ParallelRackProcessor::processBlock (juce::AudioBuffer<float>& audio, juce::MidiBuffer& midi)
@@ -337,10 +348,13 @@ void ParallelRackProcessor::processBlock (juce::AudioBuffer<float>& audio, juce:
         }
         // Copy every input before overwriting any output (including crossed routes).
         for (auto& lane : laneGraphs)
-            if (juce::isPositiveAndBelow (lane->input, audio.getNumChannels()))
-                lane->buffer.copyFrom (0, 0, audio, lane->input, offset, cycleSamples);
-            else
-                lane->buffer.clear (0, cycleSamples);
+            for (int ch = 0; ch < lane->channels; ++ch)
+            {
+                if (juce::isPositiveAndBelow (lane->input + ch, audio.getNumChannels()))
+                    lane->buffer.copyFrom (ch, 0, audio, lane->input + ch, offset, cycleSamples);
+                else
+                    lane->buffer.clear (ch, 0, cycleSamples);
+            }
         nextLane.store (0, std::memory_order_relaxed);
         for (int i = 0; i < activeWorkers; ++i) workers[static_cast<size_t> (i)]->dispatch();
         runAvailableLanes(); // The hardware callback contributes a processing thread.
@@ -350,8 +364,9 @@ void ParallelRackProcessor::processBlock (juce::AudioBuffer<float>& audio, juce:
         const auto muted = outputMute != nullptr && outputMute->load (std::memory_order_relaxed);
         if (! muted && ! latencyInvalidated.load (std::memory_order_acquire))
             for (auto& lane : laneGraphs)
-                if (juce::isPositiveAndBelow (lane->output, audio.getNumChannels()))
-                    audio.copyFrom (lane->output, offset, lane->buffer, 0, 0, cycleSamples);
+                for (int ch = 0; ch < lane->channels; ++ch)
+                    if (juce::isPositiveAndBelow (lane->output + ch, audio.getNumChannels()))
+                        audio.copyFrom (lane->output + ch, offset, lane->buffer, ch, 0, cycleSamples);
     }
     // If mute/latency changes during an oversized callback, also gate chunks
     // that completed earlier in this same callback.

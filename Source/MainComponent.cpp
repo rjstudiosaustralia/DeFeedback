@@ -209,19 +209,25 @@ public:
 
         nameEditor.setText (config.name, false);
         nameEditor.setSelectAllWhenFocused (true);
-        nameEditor.setTooltip ("Patch: input " + juce::String (config.inputChannel + 1)
-            + " -> output " + juce::String (config.outputChannel + 1) + ". Edit in Settings.");
+        const auto patchLabel = [this] (int first)
+        {
+            auto label = juce::String (static_cast<juce::int64> (first) + 1);
+            if (config.stereo) label += " + " + juce::String (static_cast<juce::int64> (first) + 2);
+            return label;
+        };
+        nameEditor.setTooltip ("Input " + patchLabel (config.inputChannel) + " -> output "
+            + patchLabel (config.outputChannel) + ". Edit in Settings.");
         nameEditor.setColour (juce::TextEditor::backgroundColourId, juce::Colour (0xff101316));
         nameEditor.setColour (juce::TextEditor::outlineColourId, border);
         nameEditor.onFocusLost = [this] { commitName(); };
         nameEditor.onReturnKey = [this] { commitName(); };
         addAndMakeVisible (nameEditor);
-        pluginNameLabel.setText (pluginModeName (pluginMode), juce::dontSendNotification);
+        pluginNameLabel.setText ((config.stereo ? "Stereo  |  " : "") + pluginModeName (pluginMode), juce::dontSendNotification);
         pluginNameLabel.setFont (juce::FontOptions (10.0f));
         pluginNameLabel.setColour (juce::Label::textColourId, mutedText);
         pluginNameLabel.setTooltip (pluginModeName (pluginMode) + " - change in Settings");
         addChildComponent (pluginNameLabel);
-        pluginNameLabel.setVisible (mixedRack);
+        pluginNameLabel.setVisible (mixedRack || config.stereo);
 
         pluginEnableToggle.setToggleState (config.pluginEnabled, juce::dontSendNotification);
         pluginEnableToggle.setButtonText (config.pluginEnabled ? "ON" : "OFF");
@@ -335,6 +341,11 @@ public:
         addAndMakeVisible (removeButton);
         addAndMakeVisible (inputMeter);
         addAndMakeVisible (outputMeter);
+        if (config.stereo)
+        {
+            addAndMakeVisible (inputMeterRight);
+            addAndMakeVisible (outputMeterRight);
+        }
     }
 
     int getRackHeight (int availablePerLane) const
@@ -412,6 +423,11 @@ public:
         statusLabel.setTooltip (status.text + " | Plugin delay: " + juce::String (status.pluginLatencySamples) + " samples");
         inputMeter.setLevel (status.inputPeak);
         outputMeter.setLevel (status.outputPeak);
+        if (config.stereo)
+        {
+            inputMeterRight.setLevel (status.inputPeakRight);
+            outputMeterRight.setLevel (status.outputPeakRight);
+        }
     }
 
     void paint (juce::Graphics& g) override
@@ -436,13 +452,24 @@ public:
         }
         else
             nameEditor.setBounds (layout.name.withSizeKeepingCentre (layout.name.getWidth(), 25));
-        inputMeter.setBounds (layout.inputMeter.withSizeKeepingCentre (layout.inputMeter.getWidth(), 10));
+        const auto positionMeters = [this] (juce::Rectangle<int> bounds, PeakMeter& left, PeakMeter& right)
+        {
+            auto bars = bounds.withSizeKeepingCentre (bounds.getWidth(), config.stereo ? 16 : 10);
+            if (config.stereo)
+            {
+                left.setBounds (bars.removeFromTop (7));
+                bars.removeFromTop (2);
+                right.setBounds (bars);
+            }
+            else left.setBounds (bars);
+        };
+        positionMeters (layout.inputMeter, inputMeter, inputMeterRight);
         strengthSlider.setBounds (layout.strength.withSizeKeepingCentre (layout.strength.getWidth(), 30));
         pluginEnableToggle.setBounds (layout.pluginEnable.withSizeKeepingCentre (layout.pluginEnable.getWidth(), 30));
         editorButton.setBounds (layout.editor.withSizeKeepingCentre (layout.editor.getWidth(), 26));
         pluginMuteToggle.setBounds (layout.pluginMute.withSizeKeepingCentre (layout.pluginMute.getWidth(), 30));
         dryToggle.setBounds (layout.bypass.withSizeKeepingCentre (layout.bypass.getWidth(), 30));
-        outputMeter.setBounds (layout.outputMeter.withSizeKeepingCentre (layout.outputMeter.getWidth(), 10));
+        positionMeters (layout.outputMeter, outputMeter, outputMeterRight);
         statusLabel.setBounds (layout.status);
         removeButton.setBounds (layout.remove.withSizeKeepingCentre (layout.remove.getWidth(), 26));
         if (pluginMode == PluginMode::clearVoice)
@@ -514,8 +541,8 @@ private:
     juce::Label strengthLabel, dereverbLabel, modelHint;
     juce::ToggleButton dryToggle { "BYPASS" };
     juce::Label statusLabel;
-    PeakMeter inputMeter;
-    PeakMeter outputMeter;
+    PeakMeter inputMeter, inputMeterRight;
+    PeakMeter outputMeter, outputMeterRight;
     juce::Slider strengthSlider;
     juce::ToggleButton pluginEnableToggle;
     juce::ToggleButton pluginMuteToggle { "MUTE" };
@@ -539,7 +566,9 @@ MainComponent::MainComponent (bool shouldUseSafeLaunch)
     titleLabel.setColour (juce::Label::textColourId, text);
     addAndMakeVisible (titleLabel);
 
-   #if DEFEEDBACK_MULTICORE_PREVIEW
+   #if DEFEEDBACK_STEREO_PREVIEW
+    const juce::String hostDescription = "Stereo multicore preview";
+   #elif DEFEEDBACK_MULTICORE_PREVIEW
     const juce::String hostDescription = "Multicore preview";
    #else
     const juce::String hostDescription = "Apple Silicon live Audio Unit host";
@@ -748,8 +777,6 @@ MainComponent::MainComponent (bool shouldUseSafeLaunch)
     alertLabel.setFont (juce::FontOptions (13.0f, juce::Font::bold));
     addAndMakeVisible (alertLabel);
 
-    routingHintLabel.setText ("SIGNAL FLOW  |  INPUT -> DE-FEEDBACK -> OUTPUT  |  ONE INPUT AND ONE OUTPUT PER LANE",
-                              juce::dontSendNotification);
     routingHintLabel.setColour (juce::Label::textColourId, mutedText);
     routingHintLabel.setFont (juce::FontOptions (11.0f, juce::Font::bold));
     addAndMakeVisible (routingHintLabel);
@@ -1032,6 +1059,7 @@ void MainComponent::cacheRemoteDeviceState()
     for (const auto& name : outputNames)
         outputs.add (name);
     root->setProperty ("outputChannels", outputs);
+    root->setProperty ("stereoAvailable", DEFEEDBACK_STEREO_PREVIEW != 0);
     root->setProperty ("capacity", juce::jmin (inputNames.size(), outputNames.size()));
 
     remoteControlServer.setDeviceState (juce::var (root.release()));
@@ -1199,7 +1227,7 @@ void MainComponent::addLane()
         {
             auto used = false;
             for (const auto& lane : config.lanes)
-                used = used || (input ? lane.inputChannel : lane.outputChannel) == channel;
+                used = used || lane.usesChannel (channel, input);
 
             if (! used)
                 return channel;
@@ -1320,6 +1348,11 @@ void MainComponent::updateRuntimeStatus()
         status.strengthNormalized = index == 0 ? 0.53f : (index == 1 ? 0.75f : (index == 2 ? 0.72f : 1.0f));
         status.inputPeak = index == 0 ? 0.55f : 0.25f;
         status.outputPeak = status.pluginMuted || index == 3 ? 0.0f : ! status.pluginEnabled ? status.inputPeak : 0.35f;
+        if (config.lanes[index].stereo)
+        {
+            status.inputPeakRight = 0.8f * status.inputPeak;
+            status.outputPeakRight = 0.8f * status.outputPeak;
+        }
         statuses.add (status);
     }
     const auto engineRunning = previewEngineRunning;
@@ -1332,7 +1365,7 @@ void MainComponent::updateRuntimeStatus()
    #if DEFEEDBACK_UI_PREVIEW
     if (masterMuted)
         for (auto& status : statuses)
-            status.outputPeak = 0.0f;
+            status.outputPeak = status.outputPeakRight = 0.0f;
    #endif
     auto bypassCount = 0;
     auto pluginMuteCount = 0;
@@ -1595,13 +1628,22 @@ juce::String MainComponent::applySettings (const AppConfig& next)
                     || next.staggerPluginWarmup != config.staggerPluginWarmup
                     || next.parallelProcessing != config.parallelProcessing
                     || next.maxProcessingThreads != config.maxProcessingThreads;
+   #if DEFEEDBACK_UI_PREVIEW
+    const int inputCount = previewChannelCount, outputCount = previewChannelCount;
+   #else
+    const int inputCount = engine.getInputChannelNames().size(), outputCount = engine.getOutputChannelNames().size();
+   #endif
     bool patchChanged = next.lanes.size() != config.lanes.size();
     for (int i = 0; i < juce::jmin (next.lanes.size(), config.lanes.size()); ++i)
     {
         modeChanged = modeChanged || next.lanes[i].pluginMode != config.lanes[i].pluginMode;
-        patchChanged = patchChanged || next.lanes[i].id != config.lanes[i].id
+        const bool changed = next.lanes[i].id != config.lanes[i].id
+            || next.lanes[i].stereo != config.lanes[i].stereo
             || next.lanes[i].inputChannel != config.lanes[i].inputChannel
             || next.lanes[i].outputChannel != config.lanes[i].outputChannel;
+        if (changed && ! next.lanes[i].fitsDevice (inputCount, outputCount))
+            return "Choose an available input and output patch for " + next.lanes[i].name + ".";
+        patchChanged = patchChanged || changed;
     }
     if (! modeChanged && ! patchChanged) return {};
 
@@ -1736,6 +1778,7 @@ void MainComponent::publishRemoteState (const juce::Array<LaneStatus>& statuses,
         laneObject->setProperty ("pluginName", pluginModeName (lane.pluginMode));
         laneObject->setProperty ("id", lane.id);
         laneObject->setProperty ("name", lane.name);
+        laneObject->setProperty ("stereo", lane.stereo);
         laneObject->setProperty ("inputChannel", lane.inputChannel);
         laneObject->setProperty ("outputChannel", lane.outputChannel);
         laneObject->setProperty ("dry", lane.dry);
@@ -1752,8 +1795,15 @@ void MainComponent::publishRemoteState (const juce::Array<LaneStatus>& statuses,
         laneObject->setProperty ("cpuModeAvailable", status.cpuModeAvailable);
         laneObject->setProperty ("latencyModeAvailable", status.latencyModeAvailable);
         laneObject->setProperty ("pluginLatencySamples", status.pluginLatencySamples);
-        laneObject->setProperty ("inputPeak", status.inputPeak);
-        laneObject->setProperty ("outputPeak", status.outputPeak);
+        laneObject->setProperty ("inputPeak", juce::jmax (status.inputPeak, status.inputPeakRight));
+        laneObject->setProperty ("outputPeak", juce::jmax (status.outputPeak, status.outputPeakRight));
+        if (lane.stereo)
+        {
+            laneObject->setProperty ("inputLeft", status.inputPeak);
+            laneObject->setProperty ("inputRight", status.inputPeakRight);
+            laneObject->setProperty ("outputLeft", status.outputPeak);
+            laneObject->setProperty ("outputRight", status.outputPeakRight);
+        }
 
         auto displayStatus = status.text;
         if (! engineRunning)
@@ -1960,6 +2010,7 @@ void MainComponent::handleRemoteCommand (const juce::var& command)
             lane.name = "Vocal " + juce::String (lane.id);
         lane.inputChannel = static_cast<int> (command.getProperty ("inputChannel", lane.inputChannel));
         lane.outputChannel = static_cast<int> (command.getProperty ("outputChannel", lane.outputChannel));
+        if (DEFEEDBACK_STEREO_PREVIEW) lane.stereo = static_cast<bool> (command.getProperty ("stereo", lane.stereo));
         lane.dry = static_cast<bool> (command.getProperty ("dry", lane.dry));
 
        #if DEFEEDBACK_UI_PREVIEW
@@ -1969,24 +2020,22 @@ void MainComponent::handleRemoteCommand (const juce::var& command)
         const auto inputCount = engine.getInputChannelNames().size();
         const auto outputCount = engine.getOutputChannelNames().size();
        #endif
-        if (! juce::isPositiveAndBelow (lane.inputChannel, inputCount)
-            || ! juce::isPositiveAndBelow (lane.outputChannel, outputCount))
+        if (! lane.fitsDevice (inputCount, outputCount))
         {
             showMessage ("Remote lane route is outside the current device channel range.", true);
             return;
         }
 
-        const auto processingChanged = lane.inputChannel != previous.inputChannel
-                                    || lane.outputChannel != previous.outputChannel
-                                    || lane.dry != previous.dry;
-        if (lane.inputChannel != previous.inputChannel || lane.outputChannel != previous.outputChannel)
+        const bool patchChanged = lane.inputChannel != previous.inputChannel
+                               || lane.outputChannel != previous.outputChannel || lane.stereo != previous.stereo;
+        if (patchChanged)
         {
             auto next = config;
             next.lanes = updated;
             const auto error = applySettings (next);
             if (error.isNotEmpty()) showMessage (error, true);
         }
-        else if (processingChanged)
+        else if (lane.dry != previous.dry)
         {
             applyLaneConfiguration (updated, "Lane routing updated remotely.");
         }

@@ -9,7 +9,9 @@ namespace defeedback
 SettingsStore::SettingsStore()
 {
     const auto library = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory);
-   #if DEFEEDBACK_MULTICORE_PREVIEW
+   #if DEFEEDBACK_STEREO_PREVIEW
+    const auto applicationFolder = "DeFeedback Live Stereo";
+   #elif DEFEEDBACK_MULTICORE_PREVIEW
     const auto applicationFolder = "DeFeedback Live Multicore";
    #else
     const auto applicationFolder = "DeFeedback Live";
@@ -36,7 +38,7 @@ AppConfig SettingsStore::load() const
     AppConfig defaults;
    #if DEFEEDBACK_MULTICORE_PREVIEW
     defaults.autoStart = defaults.launchAtLogin = false;
-    defaults.remoteControlPort = 8767;
+    defaults.remoteControlPort = DEFEEDBACK_STEREO_PREVIEW ? 8768 : 8767;
    #endif
     return defaults;
 }

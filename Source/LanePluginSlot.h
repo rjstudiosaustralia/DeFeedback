@@ -4,16 +4,16 @@
 
 namespace defeedback
 {
-// The graph keeps this mono node (and its latency-compensated dry connection)
+// The graph keeps this node (and its latency-compensated dry connection)
 // while the message thread removes or restores the actual Audio Unit.
 class LanePluginSlot final : public juce::AudioProcessor,
                              private juce::AudioProcessorListener
 {
 public:
     using Instance = juce::AudioPluginInstance;
-    explicit LanePluginSlot (int index) : AudioProcessor (BusesProperties()
-        .withInput ("Input", juce::AudioChannelSet::mono(), true)
-        .withOutput ("Output", juce::AudioChannelSet::mono(), true)), warmupIndex (index) {}
+    explicit LanePluginSlot (int index, int channels = 1) : AudioProcessor (BusesProperties()
+        .withInput ("Input", juce::AudioChannelSet::canonicalChannelSet (channels), true)
+        .withOutput ("Output", juce::AudioChannelSet::canonicalChannelSet (channels), true)), warmupIndex (index) {}
 
     ~LanePluginSlot() override
     {
@@ -56,7 +56,7 @@ public:
         const int blocks = warmupIndex % phaseCount;
         if (blocks == 0) return;
         juce::ScopedNoDenormals noDenormals;
-        juce::AudioBuffer<float> silence (1, size);
+        juce::AudioBuffer<float> silence (next.getTotalNumInputChannels(), size);
         juce::MidiBuffer midi;
         for (int i = 0; i < blocks; ++i)
         {

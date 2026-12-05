@@ -9,7 +9,8 @@ class MeterProcessor final : public juce::AudioProcessor
 public:
     explicit MeterProcessor (std::atomic<bool>* outputMute = nullptr,
                              bool measureAfterMute = false,
-                             std::atomic<bool>* dryPass = nullptr);
+                             std::atomic<bool>* dryPass = nullptr,
+                             int channels = 1);
 
     const juce::String getName() const override { return "Lane Meter"; }
     void prepareToPlay (double, int) override {}
@@ -31,15 +32,19 @@ public:
     void getStateInformation (juce::MemoryBlock&) override {}
     void setStateInformation (const void*, int) override {}
 
-    float consumePeak() noexcept { return peak.exchange (0.0f); }
+    float consumePeak (int side = 0) noexcept { return peaks[side].exchange (0.0f); }
 
 private:
     template <typename Sample>
     void updatePeak (const juce::AudioBuffer<Sample>&);
 
-    std::atomic<float> peak { 0.0f };
+    template <typename Sample>
+    void process (juce::AudioBuffer<Sample>&);
+
+    const int laneChannels;
+    std::atomic<float> peaks[2] {};
     std::atomic<bool>* outputMute = nullptr;
-    // When present, input 0 is processed and input 1 is dry. The graph aligns
+    // When present, the processed channels precede the dry channels. The graph aligns
     // their latency. OFF selects dry without rebuilding or running plugin DSP.
     std::atomic<bool>* perLaneDry = nullptr;
     bool measureAfterGate = false;

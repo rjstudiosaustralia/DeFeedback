@@ -33,6 +33,7 @@ struct LaneStatus
     float strengthNormalized = 1.0f;
     float inputPeak = 0.0f;
     float outputPeak = 0.0f;
+    float inputPeakRight = 0.0f, outputPeakRight = 0.0f;
     bool dereverbAvailable = false;
     bool cpuModeAvailable = false;
     bool latencyModeAvailable = false;

@@ -38,6 +38,11 @@ struct LaneConfig
     PluginMode pluginMode = PluginMode::deFeedback;
     std::map<PluginMode, LanePluginState> inactivePluginStates {};
 
+    bool stereo = false; // inputChannel and outputChannel are the left channels of consecutive L/R pairs.
+    int channelCount() const noexcept { return stereo ? 2 : 1; }
+    bool usesChannel (int channel, bool input) const noexcept;
+    bool fitsDevice (int inputs, int outputs) const noexcept;
+
     LanePluginState capturePluginState() const;
     void selectPlugin (PluginMode);
     bool operator== (const LaneConfig&) const = default;

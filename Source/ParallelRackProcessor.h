@@ -4,7 +4,7 @@
 
 namespace defeedback
 {
-// Each lane owns a mono graph. Topology, workers and buffers may only change
+// Each lane owns its graph. Topology, workers and buffers may only change
 // while the device callback is detached. The player's callback lock covers the
 // entire dispatch/join cycle, including plugin ON/OFF transitions.
 class ParallelRackProcessor final : public juce::AudioProcessor
@@ -14,13 +14,13 @@ public:
     ~ParallelRackProcessor() override;
 
     void clear();
-    void addLane (std::unique_ptr<juce::AudioProcessorGraph>, int input, int output);
+    void addLane (std::unique_ptr<juce::AudioProcessorGraph>, int input, int output, int channels = 1);
     void configure (bool parallel, const juce::AudioWorkgroup&, int maximumThreads = 0);
     int getProcessingThreadCount() const noexcept { return processingThreads.load(); }
     bool hasDeviceWorkgroup() const noexcept { return deviceWorkgroupActive.load(); }
     bool needsLatencyRebuild() const noexcept { return latencyInvalidated.load(); }
 
-    const juce::String getName() const override { return "Parallel mono rack"; }
+    const juce::String getName() const override { return "Parallel rack"; }
     void prepareToPlay (double, int) override;
     void releaseResources() override;
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;

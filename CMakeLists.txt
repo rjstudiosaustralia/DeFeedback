@@ -23,13 +23,20 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 option(DEFEEDBACK_BUILD_TESTS "Build the configuration test suite" ON)
+option(DEFEEDBACK_STEREO_PREVIEW "Build the separate mono/stereo multicore app" OFF)
 option(DEFEEDBACK_MULTICORE_PREVIEW "Build a separate multicore preview app" OFF)
 option(DEFEEDBACK_QA_BUILD "Use a separate bundle identity for side-by-side UI QA" OFF)
 option(DEFEEDBACK_BUILD_PLUGIN_TESTS "Build offline tests using separately installed Audio Units" OFF)
 
+set(DEFEEDBACK_APP_VERSION ${PROJECT_VERSION})
 set(DEFEEDBACK_PRODUCT_NAME "DeFeedback Live")
 set(DEFEEDBACK_BUNDLE_ID "au.com.rjstudiosaustralia.defeedback-live")
-if(DEFEEDBACK_MULTICORE_PREVIEW)
+if(DEFEEDBACK_STEREO_PREVIEW)
+    set(DEFEEDBACK_MULTICORE_PREVIEW ON)
+    set(DEFEEDBACK_APP_VERSION 0.12.0)
+    set(DEFEEDBACK_PRODUCT_NAME "DeFeedback Live Stereo")
+    set(DEFEEDBACK_BUNDLE_ID "au.com.rjstudiosaustralia.defeedback-live.stereo")
+elseif(DEFEEDBACK_MULTICORE_PREVIEW)
     set(DEFEEDBACK_PRODUCT_NAME "DeFeedback Live Multicore")
     set(DEFEEDBACK_BUNDLE_ID "au.com.rjstudiosaustralia.defeedback-live.multicore")
 endif()
@@ -54,8 +61,8 @@ endif()
 
 juce_add_gui_app(DeFeedbackLive
     ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/assets/DeFeedback.png"
-    VERSION ${PROJECT_VERSION}
-    BUILD_VERSION ${PROJECT_VERSION}
+    VERSION ${DEFEEDBACK_APP_VERSION}
+    BUILD_VERSION ${DEFEEDBACK_APP_VERSION}
     PRODUCT_NAME "${DEFEEDBACK_PRODUCT_NAME}"
     COMPANY_NAME "RJ Studios Australia"
     COMPANY_WEBSITE "https://github.com/rjstudiosaustralia"
@@ -81,6 +88,7 @@ target_sources(DeFeedbackLive PRIVATE
     Source/SettingsStore.cpp)
 
 target_compile_definitions(DeFeedbackLive PRIVATE
+    DEFEEDBACK_STEREO_PREVIEW=$<BOOL:${DEFEEDBACK_STEREO_PREVIEW}>
     DEFEEDBACK_MULTICORE_PREVIEW=$<BOOL:${DEFEEDBACK_MULTICORE_PREVIEW}>
     DEFEEDBACK_UI_PREVIEW=$<BOOL:${DEFEEDBACK_QA_BUILD}>
     JUCE_APPLICATION_NAME_STRING="$<TARGET_PROPERTY:DeFeedbackLive,JUCE_PRODUCT_NAME>"
@@ -114,6 +122,7 @@ if(DEFEEDBACK_BUILD_TESTS)
         Tests/AppConfigTests.cpp)
 
     target_compile_definitions(DeFeedbackTests PRIVATE
+        DEFEEDBACK_STEREO_PREVIEW=$<BOOL:${DEFEEDBACK_STEREO_PREVIEW}>
         JUCE_USE_CURL=0
         JUCE_WEB_BROWSER=0)
 

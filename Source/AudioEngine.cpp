@@ -15,11 +15,11 @@ namespace
 constexpr int bootstrapHardwareChannels = 256;
 const juce::String deFeedbackIdentifier { "AudioUnit:Effects/aufx,FbTI,jDSP" };
 
-juce::AudioProcessor::BusesLayout monoLayout()
+juce::AudioProcessor::BusesLayout laneLayout (int channels)
 {
     juce::AudioProcessor::BusesLayout layout;
-    layout.inputBuses.add (juce::AudioChannelSet::mono());
-    layout.outputBuses.add (juce::AudioChannelSet::mono());
+    layout.inputBuses.add (juce::AudioChannelSet::canonicalChannelSet (channels));
+    layout.outputBuses.add (juce::AudioChannelSet::canonicalChannelSet (channels));
     return layout;
 }
 }
@@ -166,6 +166,7 @@ juce::String AudioEngine::setLanes (const juce::Array<LaneConfig>& newLanes)
                 fresh.name = lane.name;
                 fresh.inputChannel = lane.inputChannel;
                 fresh.outputChannel = lane.outputChannel;
+                fresh.stereo = lane.stereo;
                 if (lane.pluginMode == current.pluginMode)
                 {
                     fresh.dry = lane.dry;
@@ -456,6 +457,11 @@ juce::Array<LaneStatus> AudioEngine::getLaneStatuses()
                                   : 1.0f;
         status.inputPeak = runtime.inputMeter != nullptr ? runtime.inputMeter->consumePeak() : 0.0f;
         status.outputPeak = runtime.outputMeter != nullptr ? runtime.outputMeter->consumePeak() : 0.0f;
+        if (lane.stereo)
+        {
+            if (runtime.inputMeter) status.inputPeakRight = runtime.inputMeter->consumePeak (1);
+            if (runtime.outputMeter) status.outputPeakRight = runtime.outputMeter->consumePeak (1);
+        }
         status.dereverbAvailable = pluginEnabled && runtime.dereverbParameter != nullptr;
         status.cpuModeAvailable = pluginEnabled && runtime.cpuParameter != nullptr;
         status.latencyModeAvailable = pluginEnabled && runtime.latencyParameter != nullptr;
@@ -705,8 +711,7 @@ void AudioEngine::locatePlugin()
     const auto outputs = getActiveOutputSpan();
     for (const auto& lane : lanes)
         if (lane.pluginEnabled && ! lane.dry
-            && juce::isPositiveAndBelow (lane.inputChannel, inputs)
-            && juce::isPositiveAndBelow (lane.outputChannel, outputs))
+            && lane.fitsDevice (inputs, outputs))
             selected.insert (lane.pluginMode);
     if (selected.empty()) pluginDiagnostic = "No active plugin lanes.";
     for (const auto mode : selected)
@@ -811,8 +816,8 @@ juce::String AudioEngine::rebuildGraph()
         LaneRuntime runtime;
         runtime.dryOutput = std::make_shared<std::atomic<bool>> (! lane.pluginEnabled || lane.dry);
 
-        if (! juce::isPositiveAndBelow (lane.inputChannel, inputSpan)
-            || ! juce::isPositiveAndBelow (lane.outputChannel, outputSpan))
+        const auto width = lane.channelCount();
+        if (! lane.fitsDevice (format->inputs.getHighestBit() + 1, format->outputs.getHighestBit() + 1))
         {
             runtime.status = "INVALID ROUTE";
             runtime.dryFallback = true;
@@ -820,8 +825,10 @@ juce::String AudioEngine::rebuildGraph()
             continue;
         }
 
-        const auto duplicateInput = usedInputs.contains (lane.inputChannel);
-        const auto duplicateOutput = usedOutputs.contains (lane.outputChannel);
+        const auto duplicateInput = usedInputs.contains (lane.inputChannel)
+                                 || (lane.stereo && usedInputs.contains (lane.inputChannel + 1));
+        const auto duplicateOutput = usedOutputs.contains (lane.outputChannel)
+                                  || (lane.stereo && usedOutputs.contains (lane.outputChannel + 1));
         if (duplicateInput || duplicateOutput)
         {
             runtime.status = duplicateInput ? "DUPLICATE INPUT" : "DUPLICATE OUTPUT";
@@ -832,24 +839,35 @@ juce::String AudioEngine::rebuildGraph()
             continue;
         }
 
-        usedInputs.insert (lane.inputChannel);
-        usedOutputs.insert (lane.outputChannel);
+        for (int ch = 0; ch < width; ++ch)
+        {
+            usedInputs.insert (lane.inputChannel + ch);
+            usedOutputs.insert (lane.outputChannel + ch);
+        }
 
-        auto monoGraph = std::make_unique<juce::AudioProcessorGraph>();
-        auto& laneGraph = *monoGraph;
-        laneGraph.setPlayConfigDetails (1, 1, sampleRate, blockSize);
+        auto ownedGraph = std::make_unique<juce::AudioProcessorGraph>();
+        auto& laneGraph = *ownedGraph;
+        laneGraph.setPlayConfigDetails (width, width, sampleRate, blockSize);
         auto inputNode = laneGraph.addNode (std::make_unique<juce::AudioProcessorGraph::AudioGraphIOProcessor> (
             juce::AudioProcessorGraph::AudioGraphIOProcessor::audioInputNode));
         auto outputNode = laneGraph.addNode (std::make_unique<juce::AudioProcessorGraph::AudioGraphIOProcessor> (
             juce::AudioProcessorGraph::AudioGraphIOProcessor::audioOutputNode));
 
-        auto inputMeter = std::make_unique<MeterProcessor>();
+        auto inputMeter = std::make_unique<MeterProcessor> (nullptr, false, nullptr, width);
         runtime.inputMeter = inputMeter.get();
         auto inputMeterNode = laneGraph.addNode (std::move (inputMeter));
 
-        if (inputNode == nullptr || outputNode == nullptr || inputMeterNode == nullptr
-            || ! laneGraph.addConnection ({ { inputNode->nodeID, 0 },
-                                         { inputMeterNode->nodeID, 0 } }))
+        using Node = juce::AudioProcessorGraph::Node;
+        const auto connect = [&laneGraph, width] (const Node::Ptr& source, const Node::Ptr& dest, int destOffset = 0)
+        {
+            if (! source || ! dest) return false;
+            for (int ch = 0; ch < width; ++ch)
+                if (! laneGraph.addConnection ({ { source->nodeID, ch }, { dest->nodeID, ch + destOffset } }))
+                    return false;
+            return true;
+        };
+
+        if (! connect (inputNode, inputMeterNode))
         {
             runtime.status = "INVALID INPUT";
             runtime.dryFallback = true;
@@ -860,7 +878,7 @@ juce::String AudioEngine::rebuildGraph()
             continue;
         }
 
-        auto slot = std::make_unique<LanePluginSlot> (0);
+        auto slot = std::make_unique<LanePluginSlot> (0, width);
         runtime.slot = slot.get();
         if (lane.pluginEnabled && ! lane.dry)
         {
@@ -869,7 +887,11 @@ juce::String AudioEngine::rebuildGraph()
                 slot->observe (*instance);
                 slot->exchange (instance);
             }
-            else missingPlugin = true;
+            else
+            {
+                runtime.dryOutput->store (true);
+                missingPlugin = true;
+            }
         }
         else
         {
@@ -880,31 +902,26 @@ juce::String AudioEngine::rebuildGraph()
         runtime.slotNode = laneGraph.addNode (std::move (slot));
         auto outputMeter = std::make_unique<MeterProcessor> (&emergencyMuted,
                                                               true,
-                                                              runtime.dryOutput.get());
+                                                              runtime.dryOutput.get(), width);
         runtime.outputMeter = outputMeter.get();
         auto outputMeterNode = laneGraph.addNode (std::move (outputMeter));
 
-        const auto connectedToMeter = outputMeterNode != nullptr
-                                   && laneGraph.addConnection ({ { inputMeterNode->nodeID, 0 }, { runtime.slotNode->nodeID, 0 } })
-                                   && laneGraph.addConnection ({ { runtime.slotNode->nodeID, 0 },
-                                                              { outputMeterNode->nodeID, 0 } })
-                                    && laneGraph.addConnection ({ { inputMeterNode->nodeID, 0 },
-                                                              { outputMeterNode->nodeID, 1 } });
-        const auto connectedToOutput = connectedToMeter
-                                    && laneGraph.addConnection ({ { outputMeterNode->nodeID, 0 },
-                                                               { outputNode->nodeID, 0 } });
-
-        if (! connectedToOutput)
+        if (! connect (inputMeterNode, runtime.slotNode)
+            || ! connect (runtime.slotNode, outputMeterNode)
+            || ! connect (inputMeterNode, outputMeterNode, width)
+            || ! connect (outputMeterNode, outputNode))
         {
+            // Discard the entire patch if either side cannot be connected.
+            runtime = {};
             runtime.status = "INVALID ROUTE";
             runtime.dryFallback = true;
-            runtime.outputMeter = nullptr;
             if (firstError.isEmpty())
                 firstError = "One or more lane routes could not be connected.";
         }
-
-        laneGraph.removeIllegalConnections();
-        graph.addLane (std::move (monoGraph), lane.inputChannel, lane.outputChannel);
+        else
+        {
+            graph.addLane (std::move (ownedGraph), lane.inputChannel, lane.outputChannel, width);
+        }
         laneRuntimes.push_back (std::move (runtime));
     }
 
@@ -971,9 +988,10 @@ std::unique_ptr<juce::AudioPluginInstance> AudioEngine::createLanePlugin (
     }
     juce::String error;
     auto instance = pluginFormats.createPluginInstance (info->second.description, rate, size, error);
-    if (! instance || ! instance->setBusesLayout (monoLayout()))
+    const auto layout = laneLayout (lane.channelCount());
+    if (! instance || ! instance->setBusesLayout (layout))
     {
-        runtime.status = "DRY - " + (error.isNotEmpty() ? error : "mono layout rejected");
+        runtime.status = "DRY - " + (error.isNotEmpty() ? error : (lane.stereo ? "stereo layout rejected" : "mono layout rejected"));
         return {};
     }
 
@@ -982,6 +1000,13 @@ std::unique_ptr<juce::AudioPluginInstance> AudioEngine::createLanePlugin (
         instance->setStateInformation (state.getData(), static_cast<int> (state.getSize()));
     if (lane.modeParameterState.isNotEmpty())
         restoreModeParameters (*instance, lane.pluginMode, lane.modeParameterState);
+    // Some vendors include bus configuration in their saved state. Keep the
+    // patch authoritative when a lane switches between mono and stereo.
+    if (instance->getBusesLayout() != layout && ! instance->setBusesLayout (layout))
+    {
+        runtime.status = "DRY - saved plugin state rejected the lane format";
+        return {};
+    }
     bindPluginParameters (runtime, instance.get(), lane.pluginMode);
     if (lane.pluginMode == PluginMode::clearVoice && lane.pluginStateBase64.isEmpty()
         && lane.modeParameterState.isEmpty())

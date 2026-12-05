@@ -246,6 +246,78 @@ public:
         return failures == 0 ? 0 : 1;
     }
 
+    static int runStereo()
+    {
+        AudioEngine engine;
+        engine.deviceManager.addAudioDeviceType (std::make_unique<MemoryDeviceType>());
+        AppConfig config;
+        config.inputDeviceName = config.outputDeviceName = "Offline";
+        config.lanes.clear();
+        config.lanes.add ({ 1, "Mono", 2, 0, true, {}, false, {} });
+        config.lanes.add ({ 2, "Stereo", 0, 1, true, {}, false, {} });
+        config.staggerPluginWarmup = true;
+        expect (engine.initialise (config).isEmpty(), "initialise mono rack on memory device");
+        config.lanes.getReference (1).stereo = true;
+        expect (engine.setLanes (config.lanes).isEmpty() && engine.start().isEmpty(), "convert existing lane to stereo");
+        expect (engine.captureLanesWithPluginState()[1].stereo, "engine preserves stereo format after repatching");
+        pump (engine, 40, false, false, false, true);
+        engine.setEmergencyMuted (true);
+        pump (engine, 20, true);
+        engine.setEmergencyMuted (false);
+        engine.stop();
+
+        for (auto mode : { PluginMode::deFeedback, PluginMode::clearVoice, PluginMode::voiceIso })
+        {
+            auto lanes = engine.captureLanesWithPluginState();
+            lanes.getReference (1).selectPlugin (mode);
+            lanes.getReference (1).dry = false;
+            expect (engine.setLanes (lanes).isEmpty(), "select plugin on stereo lane");
+            // Switching modes restores that plugin's own bypass/enable settings.
+            lanes = engine.captureLanesWithPluginState();
+            lanes.getReference (1).dry = false;
+            expect (engine.setLanes (lanes).isEmpty() && engine.start().isEmpty(), "start stereo AU test");
+            dispatch();
+            auto& runtime = engine.laneRuntimes[1];
+            if (runtime.plugin() == nullptr)
+            {
+                expect (mode == PluginMode::voiceIso && runtime.status.contains ("stereo layout rejected"),
+                        "unsupported stereo AU explicitly reports dry fallback");
+                pump (engine, 40, false, false, false, true);
+                std::cout << pluginModeName (mode) << ": " << runtime.status << std::endl;
+            }
+            else
+            {
+                expect (runtime.plugin()->getTotalNumInputChannels() == 2 && runtime.plugin()->getTotalNumOutputChannels() == 2,
+                        "one native AU instance accepts both channels");
+                pump (engine, 80);
+                if (mode == PluginMode::deFeedback)
+                {
+                    const auto status = engine.getLaneStatuses()[1];
+                    expect (status.outputPeak > 0.0f && status.outputPeakRight > 0.0f,
+                            "native De-Feedback sends signal to both stereo outputs");
+                }
+                engine.setLaneStrength (1, 0.51f);
+                engine.setLanePluginEnabled (1, false);
+                pump (engine, 100, false, false, false, true);
+                engine.setEmergencyMuted (true);
+                pump (engine, 20, true);
+                engine.setEmergencyMuted (false);
+                engine.setLanePluginEnabled (1, true);
+                expect (runtime.plugin() && runtime.plugin()->getTotalNumInputChannels() == 2
+                     && std::abs (engine.getLaneStatuses()[1].strengthNormalized - 0.51f) < 0.01f,
+                        "stereo OFF/ON restores the two-channel AU and its settings");
+                std::cout << pluginModeName (mode) << ": native stereo" << std::endl;
+            }
+            engine.stop();
+        }
+        auto mono = engine.captureLanesWithPluginState();
+        mono.getReference (1).stereo = false;
+        mono.getReference (1).dry = true;
+        expect (engine.setLanes (mono).isEmpty() && engine.start().isEmpty(), "switch stereo lane back to mono");
+        pump (engine, 40, false, false, false, true);
+        return failures == 0 ? 0 : 1;
+    }
+
     static int runPassThrough (bool deFeedbackOnly = false)
     {
         AudioEngine engine;
@@ -740,8 +812,8 @@ private:
                     {
                         float expected = 0.0f;
                         for (const auto& lane : engine.lanes)
-                            if (lane.outputChannel == c)
-                                expected = history.getSample (lane.inputChannel,
+                            if (lane.usesChannel (c, false))
+                                expected = history.getSample (lane.inputChannel + (c - lane.outputChannel),
                                     (block * device->blockSize + i - delay) % history.getNumSamples());
                         if (std::memcmp (&value, &expected, sizeof (value)) != 0) { expect (false, "dry pass is sample exact at routed outputs; unused outputs silent"); return; }
                     }
@@ -805,6 +877,8 @@ int main (int argc, char** argv)
         return defeedback::benchmarkPatchedChannels();
     if (argc > 1 && juce::String (argv[1]) == "--parallel-benchmark")
         return defeedback::AudioEngineIntegrationTest::runParallelBenchmark();
+    if (argc > 1 && juce::String (argv[1]) == "--stereo")
+        return defeedback::AudioEngineIntegrationTest::runStereo();
     if (argc > 1 && juce::String (argv[1]) == "--mixed")
         return defeedback::AudioEngineIntegrationTest::runMixed();
     if (argc > 1 && juce::String (argv[1]) == "--pass-through-defeedback")

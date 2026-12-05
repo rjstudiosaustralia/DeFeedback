@@ -17,13 +17,13 @@ struct Probe
 class TestProcessor final : public juce::AudioPluginInstance
 {
 public:
-    TestProcessor (int samples, float gainIn, Probe& probeIn)
-        : AudioPluginInstance (BusesProperties().withInput ("In", juce::AudioChannelSet::mono(), true)
-                                          .withOutput ("Out", juce::AudioChannelSet::mono(), true)),
+    TestProcessor (int samples, float gainIn, Probe& probeIn, int channels = 1)
+        : AudioPluginInstance (BusesProperties().withInput ("In", juce::AudioChannelSet::canonicalChannelSet (channels), true)
+                                          .withOutput ("Out", juce::AudioChannelSet::canonicalChannelSet (channels), true)),
           delaySamples (samples), gain (gainIn), probe (probeIn) { setLatencySamples (samples); }
     void fillInPluginDescription (juce::PluginDescription& d) const override { d.name = getName(); }
     const juce::String getName() const override { return "Deterministic test delay"; }
-    void prepareToPlay (double, int) override { delay.assign (static_cast<size_t> (delaySamples), 0.0f); position = 0; }
+    void prepareToPlay (double, int) override { delay.setSize (getTotalNumInputChannels(), delaySamples); delay.clear(); position = 0; }
     void releaseResources() override {}
     void processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&) override
     {
@@ -35,16 +35,15 @@ public:
         double result = seed;
         for (int i = 0; i < 12000; ++i) result = std::sin (result + 0.001);
         seed = result;
-        auto* data = buffer.getWritePointer (0);
         for (int i = 0; i < buffer.getNumSamples(); ++i)
         {
-            auto sample = data[i] * gain;
-            if (! delay.empty())
+            for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
             {
-                std::swap (sample, delay[static_cast<size_t> (position)]);
-                if (++position == static_cast<int> (delay.size())) position = 0;
+                auto sample = buffer.getSample (ch, i) * gain;
+                if (delaySamples > 0) std::swap (sample, delay.getWritePointer (ch)[position]);
+                buffer.setSample (ch, i, sample);
             }
-            data[i] = sample;
+            if (++position >= delaySamples) position = 0;
         }
         ++probe.calls;
         --probe.active;
@@ -67,27 +66,65 @@ private:
     float gain;
     double seed = 0.123;
     Probe& probe;
-    std::vector<float> delay;
+    juce::AudioBuffer<float> delay;
     std::atomic<bool> entered { false };
 };
 
 std::unique_ptr<juce::AudioProcessorGraph> makeGraph (int latency, float gain, Probe& probe,
-                                                     TestProcessor** processor = nullptr)
+                                                     TestProcessor** processor = nullptr, int channels = 1)
 {
     using G = juce::AudioProcessorGraph;
     auto graph = std::make_unique<G>();
-    graph->setPlayConfigDetails (1, 1, 48000, 64);
+    graph->setPlayConfigDetails (channels, channels, 48000, 64);
     const auto in = graph->addNode (std::make_unique<G::AudioGraphIOProcessor> (G::AudioGraphIOProcessor::audioInputNode));
-    auto test = std::make_unique<TestProcessor> (latency, gain, probe);
+    auto test = std::make_unique<TestProcessor> (latency, gain, probe, channels);
     if (processor) *processor = test.get();
     const auto node = graph->addNode (std::move (test));
     const auto out = graph->addNode (std::make_unique<G::AudioGraphIOProcessor> (G::AudioGraphIOProcessor::audioOutputNode));
-    expect (graph->addConnection ({ { in->nodeID, 0 }, { node->nodeID, 0 } }), "test input connected");
-    expect (graph->addConnection ({ { node->nodeID, 0 }, { out->nodeID, 0 } }), "test output connected");
+    for (int ch = 0; ch < channels; ++ch)
+    {
+        expect (graph->addConnection ({ { in->nodeID, ch }, { node->nodeID, ch } }), "test input connected");
+        expect (graph->addConnection ({ { node->nodeID, ch }, { out->nodeID, ch } }), "test output connected");
+    }
     return graph;
 }
 
 float inputSample (int channel, int sample) { return static_cast<float> ((channel + 1) * 10000 + sample) / 100000.0f; }
+
+void testStereoRack (bool parallel)
+{
+    Probe probe;
+    std::atomic<bool> muted { false };
+    defeedback::ParallelRackProcessor rack (&muted);
+    rack.setPlayConfigDetails (4, 4, 48000, 32);
+    rack.addLane (makeGraph (7, 2.0f, probe, nullptr, 2), 0, 1, 2);
+    rack.addLane (makeGraph (19, 3.0f, probe), 2, 0);
+    rack.configure (parallel, {});
+    rack.prepareToPlay (48000, 32);
+    expect (rack.getLatencySamples() == 19, "mixed rack reports longest latency");
+    juce::MidiBuffer midi;
+    int elapsed = 0;
+    for (int cycle = 0; cycle < 12; ++cycle)
+    {
+        juce::AudioBuffer<float> audio (4, cycle % 2 == 0 ? 73 : 5);
+        for (int ch = 0; ch < 4; ++ch)
+            for (int i = 0; i < audio.getNumSamples(); ++i)
+                audio.setSample (ch, i, inputSample (ch, elapsed + i));
+        muted.store (cycle == 4);
+        rack.processBlock (audio, midi);
+        for (int i = 0; i < audio.getNumSamples(); ++i)
+            for (int ch = 0; ch < 4; ++ch)
+            {
+                const auto t = elapsed + i - 19;
+                const float expected = muted || t < 0 || ch == 3 ? 0.0f
+                    : ch == 0 ? 3.0f * inputSample (2, t) : 2.0f * inputSample (ch - 1, t);
+                expect (juce::exactlyEqual (audio.getSample (ch, i), expected),
+                        "crossed mono/stereo patches preserve each side, latency and final mute");
+            }
+        elapsed += audio.getNumSamples();
+    }
+    expect (probe.calls == 48 && probe.reentries == 0, "stereo AU called once per chunk for both sides");
+}
 
 std::vector<float> render (bool parallel, int blockSize, Probe& probe)
 {
@@ -139,6 +176,8 @@ std::vector<float> render (bool parallel, int blockSize, Probe& probe)
 int main()
 {
     juce::ScopedJuceInitialiser_GUI gui;
+    testStereoRack (false);
+    testStereoRack (true);
     for (const auto rate : { 44100.0, 96000.0 })
     for (const int size : { 32, 64, 128, 512 })
     for (const int ordinal : { 0, 1, 8, 257 })
