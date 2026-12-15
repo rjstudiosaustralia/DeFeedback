@@ -1,8 +1,8 @@
 # DeFeedback Live
 
-DeFeedback Live is a focused, Apple Silicon-native macOS host for running multiple independent mono instances of Alpha Labs De-Feedback, Clear Voice Live 1.1 or VoiceISO in live sound systems.
+DeFeedback Live is a focused, Apple Silicon-native macOS host for running multiple independent instances of Alpha Labs De-Feedback, Clear Voice Live 1.1 or VoiceISO in live sound systems.
 
-It is deliberately not a general-purpose DAW. The operator selects one Core Audio device, chooses the sample rate and buffer, patches independent mono input/output lanes in Settings up to the device's available I/O capacity, and opens each plugin editor in its own window.
+It is deliberately not a general-purpose DAW. The operator selects one Core Audio device, chooses the sample rate and buffer, patches independent mono or stereo input/output lanes in Settings up to the device's available I/O capacity, and opens each plugin editor in its own window.
 
 > [!IMPORTANT]
 > This project is independent and is not affiliated with or endorsed by Alpha Labs LLC. De-Feedback must be downloaded, installed, activated, and licensed separately. No Alpha Labs binary or licence data belongs in this repository.
@@ -12,18 +12,19 @@ It is deliberately not a general-purpose DAW. The operator selects one Core Audi
 
 ## Download
 
-### [Download DeFeedback Live Multicore 0.11.6 for Apple Silicon](https://github.com/rjstudiosaustralia/DeFeedback/releases/download/v0.11.6/DeFeedback-Live-Multicore-0.11.6-adhoc-arm64.zip)
+### [Download DeFeedback Live Stereo 0.12.0 for Apple Silicon](https://github.com/rjstudiosaustralia/DeFeedback/releases/download/v0.12.0/DeFeedback-Live-Stereo-0.12.0-adhoc-arm64.zip)
 
 Requires macOS 13 Ventura or later.
 
 - [Download the Bitfocus Companion module 0.4.1](https://github.com/rjstudiosaustralia/DeFeedback/releases/download/v0.11.6/rjstudiosaustralia-defeedback-live-0.4.1.tgz)
 - [Latest release notes and SHA-256 checksums](https://github.com/rjstudiosaustralia/DeFeedback/releases/latest)
+- [Previous DeFeedback Live Multicore 0.11.6 release](https://github.com/rjstudiosaustralia/DeFeedback/releases/tag/v0.11.6)
 - [Previous DeFeedback Live 0.10.0 release](https://github.com/rjstudiosaustralia/DeFeedback/releases/tag/v0.10.0)
 
 1. Unzip the Mac app download.
-2. Move `DeFeedback Live Multicore.app` to the Applications folder.
+2. Move `DeFeedback Live Stereo.app` to the Applications folder.
 3. Install and activate the Audio Units you plan to use separately.
-4. Open DeFeedback Live Multicore and begin with `MUTE ALL OUTPUTS` engaged.
+4. Open DeFeedback Live Stereo and begin with `MUTE ALL OUTPUTS` engaged.
 
 The current preview is ad-hoc signed but not Apple-notarized. If macOS blocks the first launch, try opening the app once, then go to **System Settings → Privacy & Security** and use **Open Anyway** only if you downloaded it from this official release. See [Apple's safety guidance](https://support.apple.com/en-au/102445).
 
@@ -63,7 +64,7 @@ Current features:
 - Clear Voice Strength, Dereverb, CPU and latency controls;
 - VoiceISO Strength 0–120%, native editor access for Full/Lite, and independent saved state;
 - one Core Audio input/output device at a time;
-- independent mono lanes with no fixed application cap;
+- independent mono and stereo lanes with no fixed application cap;
 - lane capacity determined by the selected device's unassigned input/output pairs;
 - arbitrary input-to-output routing;
 - exclusive routing that prevents an input or output channel being used by two lanes;
@@ -159,10 +160,12 @@ cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ```
 
+A fresh configuration builds the stereo app by default. When reusing a build directory configured for an older edition, set `-DDEFEEDBACK_STEREO_PREVIEW=ON` to select Stereo.
+
 The debug app is written to:
 
 ```text
-build/DeFeedbackLive_artefacts/Debug/DeFeedback Live.app
+build/DeFeedbackLive_artefacts/Debug/DeFeedback Live Stereo.app
 ```
 
 Build and validate the Companion module with:

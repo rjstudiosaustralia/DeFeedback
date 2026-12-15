@@ -26,18 +26,18 @@ jobs:
         run: ctest --test-dir build --output-on-failure
 
       - name: Verify Apple Silicon binary
-        run: lipo -archs "build/DeFeedbackLive_artefacts/Release/DeFeedback Live.app/Contents/MacOS/DeFeedback Live" | grep -qx arm64
+        run: lipo -archs "build/DeFeedbackLive_artefacts/Release/DeFeedback Live Stereo.app/Contents/MacOS/DeFeedback Live Stereo" | grep -qx arm64
 
       - name: Verify macOS 13 deployment target
-        run: vtool -show-build "build/DeFeedbackLive_artefacts/Release/DeFeedback Live.app/Contents/MacOS/DeFeedback Live" | grep -Eq 'minos[[:space:]]+13\.0$'
+        run: vtool -show-build "build/DeFeedbackLive_artefacts/Release/DeFeedback Live Stereo.app/Contents/MacOS/DeFeedback Live Stereo" | grep -Eq 'minos[[:space:]]+13\.0$'
 
       - name: Package ad-hoc-signed engineering build
         run: ./scripts/package-adhoc.sh Release build
 
       - uses: actions/upload-artifact@v6
         with:
-          name: DeFeedback-Live-adhoc-arm64
-          path: dist/DeFeedback-Live-*-adhoc-arm64.zip
+          name: DeFeedback-Live-Stereo-adhoc-arm64
+          path: dist/DeFeedback-Live-Stereo-*-adhoc-arm64.zip
           if-no-files-found: error
 
   companion:

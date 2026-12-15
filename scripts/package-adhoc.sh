@@ -3,7 +3,7 @@ set -eu
 
 configuration="${1:-Release}"
 build_dir="${2:-build-${configuration}}"
-product_name="${3:-DeFeedback Live}"
+product_name="${3:-DeFeedback Live Stereo}"
 app="${build_dir}/DeFeedbackLive_artefacts/${configuration}/${product_name}.app"
 
 if [ ! -d "${app}" ]; then

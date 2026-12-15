@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.0 — Stereo edition
+
+- Set DeFeedback Live Stereo as the default build with independently selectable mono and stereo lanes in native and remote patching.
+- Route stereo lanes through a native two-channel Audio Unit with separate left and right metering, bypass, and rack latency compensation.
+- Keep Stereo’s app identity and settings folder so it can run alongside earlier editions.
+
 ## 0.11.6 — Local multicore preview (2026-12-03)
 
 - Slimmed the native rack strips and setup area. Editing a lane name keeps audio running and retains every plugin instance.
